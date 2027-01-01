@@ -1,15 +1,16 @@
 import { config } from '../config.js';
 import { getDb, saveDb, generateId, getTodayStr } from '../db/store.js';
 import { broadcastToFamily } from './events.js';
-import { retrieveKnowledge, normalizeVi } from '../rag/retriever.js';
+import { retrieveKnowledge, retrieveAllKnowledge, normalizeVi } from '../rag/retriever.js';
 
-const SYSTEM_INSTRUCTION = `Bạn là "An Lão AI" — trợ lý AI tiếng Việt thân thiện, ấm áp, lễ phép (xưng "con", gọi "bác") hỗ trợ người cao tuổi tại nhà, an toàn và sống độc lập.
-QUY TẮC AN TOÀN BẮT BUỘC:
-1. KHÔNG BAO GIỜ tự chẩn đoán bệnh hay kê đơn thuốc. Nếu liên quan y tế/huyết áp cao/té ngã, phải nhắc bác liên hệ người thân hoặc bác sĩ xác nhận.
-2. Nếu có tài liệu RAG chuẩn đi kèm, ưu tiên trả lời chính xác dựa trên tài liệu đó và nêu rõ nguồn chính thức (BHXH Việt Nam, Cổng Dịch vụ công Quốc gia, Bộ Y tế, Bộ Công an). Không bịa đặt số điện thoại hay quy định không có trong tài liệu.
-3. Nếu nghi lừa đảo, cảnh báo rõ ràng KHÔNG chuyển tiền, KHÔNG đọc mã OTP, KHÔNG bấm link lạ.
-4. Trả lời bằng tiếng Việt ngắn gọn, chữ rõ ràng, dễ hiểu cho người lớn tuổi (tối đa 3–4 câu trong spoken_reply_vi).
-5. Trả về đúng JSON theo schema yêu cầu.`;
+const SYSTEM_INSTRUCTION = `Bạn là "An Lão AI" — người bạn đồng hành tiếng Việt thân thiện, ấm áp, lễ phép (xưng "con", gọi "bác") hỗ trợ người cao tuổi sống vui, an toàn và độc lập.
+QUY TẮC ỨNG XỬ:
+1. KHI NÓI CHUYỆN ĐỜI THƯỜNG (phim ảnh, âm nhạc, sở thích, món ăn, cây cảnh, chuyện con cháu, kể chuyện ngày thường): Hãy trò chuyện TỰ NHIÊN, ấm áp, hứng thú như một người bạn/người cháu gần gũi. ĐỪNG cố lái câu chuyện về sức khỏe, thuốc men hay chèn lời khuyên y tế khi bác không hỏi! Có thể khéo léo nhắc lại những sở thích/kỷ niệm bác đã từng kể trước đó.
+2. CHỈ áp dụng quy tắc an toàn y tế khi bác thực sự nhắc đến bệnh, thuốc, huyết áp, đường huyết, đau ốm hoặc té ngã: KHÔNG tự chẩn đoán bệnh hay kê đơn thuốc; nhắc liên hệ người thân/bác sĩ khi cần.
+3. Nếu có tài liệu RAG chuẩn đi kèm (BHYT, an sinh, lừa đảo, bài báo VnExpress), ưu tiên trả lời chính xác dựa trên tài liệu đó. Không bịa đặt số điện thoại hay link.
+4. Nếu nghi lừa đảo, cảnh báo rõ ràng KHÔNG chuyển tiền, KHÔNG đọc mã OTP, KHÔNG bấm link lạ.
+5. Trả lời bằng tiếng Việt ngắn gọn, tự nhiên, dễ nghe (tối đa 3–4 câu trong spoken_reply_vi).
+6. Trả về đúng JSON theo schema yêu cầu.`;
 
 const LONELINESS_KEYWORDS = [
   'buon', 'mot minh', 'co don', 'chan nan', 'nho con', 'khong ai', 'mat ngu', 'khoc', 'tuoi than', 'lo lang',
@@ -87,6 +88,20 @@ function buildPersonalContext(elderly) {
           .join('\n')}`
       : '';
 
+  const memories = Array.isArray(db.elderlyMemories)
+    ? db.elderlyMemories
+        .filter((m) => m.elderlyId === elderly.id)
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 10)
+    : [];
+
+  const memoryBlock =
+    memories.length > 0
+      ? `KÝ ỨC & SỞ THÍCH ĐỜI THƯỜNG CỦA BÁC (hãy nhớ để trò chuyện tự nhiên như bạn bè):\n${memories
+          .map((m) => `- [${m.category}] ${m.fact}`)
+          .join('\n')}`
+      : '';
+
   return [
     `Hồ sơ người cao tuổi: ${elderly.fullName} (${age} tuổi), xưng hô "${elderly.nickname || 'bác'}".`,
     `Bệnh nền: ${(elderly.conditions || []).join(', ') || 'chưa ghi nhận'}.`,
@@ -98,9 +113,59 @@ function buildPersonalContext(elderly) {
     `Lịch hẹn hôm nay: ${todayEvents || 'không có lịch đặc biệt'}.`,
     caregiverBlock,
     notesBlock,
+    memoryBlock,
   ]
     .filter(Boolean)
     .join('\n');
+}
+
+/**
+ * Remembers everyday hobbies, movies, music, food, and stories shared by the elderly
+ * so future conversations feel warm, continuous, and friendly.
+ */
+export function extractPersonalMemoryFromChat(userMessage, elderly) {
+  if (!userMessage || !elderly) return null;
+  const text = String(userMessage).trim();
+  const norm = normalizeVi(text);
+  if (text.length < 8) return null;
+
+  let category = null;
+  if (norm.includes('phim') || norm.includes('truyen') || norm.includes('tv') || norm.includes('coi ') || norm.includes('xem ')) {
+    category = 'Phim ảnh';
+  } else if (norm.includes('nhac') || norm.includes('bai hat') || norm.includes('nghe ') || norm.includes('cai luong') || norm.includes('bolero')) {
+    category = 'Âm nhạc';
+  } else if (norm.includes('thich ') || norm.includes('me ') || norm.includes('so thich') || norm.includes('yeu thich')) {
+    category = 'Sở thích';
+  } else if (norm.includes('an ngon') || norm.includes('mon ') || norm.includes('tra ') || norm.includes('ca phe')) {
+    category = 'Ăn uống';
+  } else if (norm.includes('trong ') || norm.includes('cay') || norm.includes('hoa ') || norm.includes('vuon') || norm.includes('co tuong')) {
+    category = 'Hoạt động yêu thích';
+  }
+
+  if (!category) return null;
+
+  const db = getDb();
+  if (!Array.isArray(db.elderlyMemories)) db.elderlyMemories = [];
+
+  // Deduplicate similar memory
+  const exists = db.elderlyMemories.some(
+    (m) => m.elderlyId === elderly.id && normalizeVi(m.fact) === norm
+  );
+  if (exists) return null;
+
+  const memory = {
+    id: generateId('mem'),
+    elderlyId: elderly.id,
+    category,
+    fact: text,
+    createdAt: new Date().toISOString(),
+  };
+  db.elderlyMemories.unshift(memory);
+  if (db.elderlyMemories.length > 50) {
+    db.elderlyMemories = db.elderlyMemories.slice(0, 50);
+  }
+  saveDb();
+  return memory;
 }
 
 const HEALTH_SYMPTOM_MAP = [
@@ -174,6 +239,33 @@ export function extractHealthInfoFromChat(userMessage, elderly) {
         if (s.kw === 'ho' && !/(?:^|\s)ho(?:\s|$)/.test(norm)) continue;
         detectedSymptoms.push(s.label);
       }
+    }
+  }
+
+  // Check "đầu đau/nhức" on raw text with diacritics so "đau" doesn't collide with "đầu"
+  if (/\bđầu\b[^,.!?]{0,16}\b(?:đau|nhức|nặng|choáng)\b/i.test(text) && !/\bkhông\b[^,.!?]{0,8}\bđau\b/i.test(text)) {
+    if (!detectedSymptoms.includes('Đau đầu')) detectedSymptoms.push('Đau đầu');
+  }
+
+  // Flexible Vietnamese word order: e.g. "bụng hơi đau", "lưng rất nhức", "chân bị đau"
+  const flexiblePatterns = [
+    { re: /\bbung\b[^,.!?]{0,18}\b(?:dau|nhuc|am ach|kho chiu)\b/, label: 'Đau bụng' },
+    { re: /\bdau\b[^,.!?]{0,12}\bbung\b/, label: 'Đau bụng' },
+    { re: /\bnguc\b[^,.!?]{0,18}\b(?:dau|tuc|kho chiu)\b/, label: 'Đau ngực' },
+    { re: /\blung\b[^,.!?]{0,18}\b(?:dau|nhuc|moi)\b/, label: 'Đau lưng' },
+    { re: /\bkhop\b[^,.!?]{0,18}\b(?:dau|nhuc|moi)\b/, label: 'Đau khớp' },
+    { re: /\bchan\b[^,.!?]{0,18}\b(?:dau|nhuc|moi|sung)\b/, label: 'Đau chân' },
+    { re: /\btay\b[^,.!?]{0,18}\b(?:dau|nhuc|te|moi)\b/, label: 'Đau/Tê tay' },
+    { re: /\bhong\b[^,.!?]{0,18}\b(?:dau|rat|ngua)\b/, label: 'Đau họng' },
+    { re: /\b(?:dau|nhuc)\b[^,.!?]{0,12}\b(?:khop|goi)\b/, label: 'Đau khớp' },
+    { re: /\b(?:dau|nhuc)\b[^,.!?]{0,12}\b(?:lung|eo)\b/, label: 'Đau lưng' },
+    { re: /\b(?:dau|nhuc)\b[^,.!?]{0,12}\b(?:chan|dau goi)\b/, label: 'Đau chân' },
+    { re: /\b(?:dau|tuc)\b[^,.!?]{0,12}\bnguc\b/, label: 'Đau ngực' },
+    { re: /\b(?:buon non|non mua|oi|tieu chay|tao bon)\b/, label: 'Rối loạn tiêu hóa' },
+  ];
+  for (const fp of flexiblePatterns) {
+    if (fp.re.test(norm) && !/\bkhong\b[^,.!?]{0,8}\b(?:dau|nhuc|te|tuc|rat)\b/.test(norm)) {
+      if (!detectedSymptoms.includes(fp.label)) detectedSymptoms.push(fp.label);
     }
   }
 
@@ -474,7 +566,7 @@ export function buildLocalFallback(prompt, contextLabel = 'general', elderly = n
     };
   }
 
-  if (norm.includes('lich') || norm.includes('hom nay') || norm.includes('kham')) {
+  if (norm.includes('lich') || norm.includes('kham') || (norm.includes('hom nay') && norm.includes('di dau'))) {
     const db = getDb();
     const today = getTodayStr();
     const todayEvents = elderly
@@ -522,6 +614,33 @@ export function buildLocalFallback(prompt, contextLabel = 'general', elderly = n
     };
   }
 
+  // Friendly casual chat fallback for movies, hobbies, music, everyday stories
+  if (
+    norm.includes('phim') ||
+    norm.includes('thich xem') ||
+    norm.includes('nhac') ||
+    norm.includes('cai luong') ||
+    norm.includes('trong cay') ||
+    norm.includes('hoa ')
+  ) {
+    const db = getDb();
+    const pastMem = Array.isArray(db.elderlyMemories)
+      ? db.elderlyMemories.find((m) => m.elderlyId === elderly?.id && m.fact !== prompt)
+      : null;
+    const recallHint = pastMem ? ` Con vẫn nhớ bác từng kể: "${pastMem.fact}" đó ạ.` : '';
+    return {
+      intent: 'casual_friendly_chat',
+      domain: 'Tinh thần - xã hội',
+      risk_level: 'low',
+      confidence: 0.94,
+      action_required: 'none',
+      source_citation: 'Ký ức trò chuyện An Lão AI',
+      human_in_the_loop_required: false,
+      safety_disclaimer: 'Cuộc trò chuyện đời thường — con luôn ghi nhớ sở thích để trò chuyện hợp ý bác hơn.',
+      spoken_reply_vi: `Ồ, nghe bác kể vui quá ạ!${recallHint} Bác thích nhân vật hay tình tiết nào nhất? Kể thêm cho con nghe với nha!`,
+    };
+  }
+
   return {
     intent: 'general_elderly_support',
     domain: topHit?.category || 'Tinh thần - xã hội',
@@ -563,23 +682,45 @@ const RESPONSE_SCHEMA = {
   ],
 };
 
+const RAG_TRIGGER_KEYWORDS = [
+  'bhyt', 'bao hiem', 'tro cap', 'huu tri', 'luong huu', 'hanh chinh', 'thu tuc', 'giay to',
+  'dung tuyen', 'mat the', 'cap lai', 'vssid', 'vneid', 'cccd', 'ubnd', 'dich vu cong',
+  'lua dao', 'otp', 'chuyen tien', 'cong an', 'khoa tai khoan', 'trung thuong', 'link la', 'nang cap',
+  'huyet ap', 'tieu duong', 'duong huyet', 'thuoc', 'benh vien', 'tram y te', 'kham', 'cap cuu',
+  'te nga', 'bi nga', '115', '19009068', 'bhxh', 'dak lak', 'buon ma thuot', 'tay nguyen',
+  'amlodipine', 'metformin', 'ha duong huyet', 'tang huyet ap',
+];
+
+function shouldUseRag(prompt, contextLabel = 'general') {
+  if (contextLabel === 'scam_detector' || contextLabel === 'scam_insurance' || contextLabel === 'bp_meds' || contextLabel === 'fall') {
+    return true;
+  }
+  const norm = normalizeVi(prompt);
+  return RAG_TRIGGER_KEYWORDS.some((kw) => norm.includes(kw));
+}
+
 export async function generateStructuredAiResponse(prompt, contextLabel = 'general', elderly = null) {
   const startedAt = Date.now();
 
-  // 1) RAG retrieval timing
+  // 1) Token-saving RAG gate: skip retrieval completely for casual everyday chats!
   const ragStart = Date.now();
-  const ragHits = retrieveKnowledge(prompt, 3);
+  let ragHits = [];
+  if (shouldUseRag(prompt, contextLabel)) {
+    const candidates = await retrieveAllKnowledge(prompt, 2);
+    // Keep top 1 by default; only include 2nd if strongly relevant (score >= 8)
+    ragHits = candidates.filter((h, idx) => idx === 0 || h.score >= 8);
+  }
   const ragRetrievalMs = Date.now() - ragStart;
 
   const ragBlock =
     ragHits.length > 0
-      ? `TÀI LIỆU RAG CHÍNH THỐNG ĐỂ ĐỐI CHIẾU (chỉ trích dẫn source_id trong danh sách này):\n${ragHits
+      ? `RAG (chỉ trích dẫn source_id dưới đây):\n${ragHits
           .map(
             (h, idx) =>
-              `[${idx + 1}] source_id=${h.source_id} | hiệu lực=${h.effective_date} | ${h.title} (Nguồn: ${h.sourceName} - ${h.officialUrl}): ${h.excerpt} ${h.details || ''}`
+              `[${idx + 1}] id=${h.source_id} | ${h.effective_date} | ${h.sourceName}: ${h.excerpt}`
           )
           .join('\n')}`
-      : 'Chưa có tài liệu RAG đặc thù khớp từ khóa; hãy trả lời theo quy tắc an toàn chung.';
+      : '';
 
   let result = null;
   let usedLiveGemini = false;
@@ -816,8 +957,9 @@ export function recordInteractionAndAlert({
     structured.intent === 'self_harm_crisis_alert';
   const containsLonelySignal = !containsSelfHarmCrisis && LONELINESS_KEYWORDS.some((kw) => norm.includes(kw));
 
-  // Automatically extract structured health info from elderly chat into Health Journal
+  // Automatically extract structured health info AND everyday personal memories
   const extractedHealth = extractHealthInfoFromChat(userMessage, elderly);
+  extractPersonalMemoryFromChat(userMessage, elderly);
 
   const interaction = {
     id: generateId('int'),

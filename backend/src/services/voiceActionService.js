@@ -138,14 +138,61 @@ function extractLocation(rawText) {
   return m ? m[1].trim() : '';
 }
 
+function formatDateTimeFromSeconds(secondsOffset) {
+  const target = new Date(Date.now() + secondsOffset * 1000);
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, '0');
+  const d = String(target.getDate()).padStart(2, '0');
+  const hh = String(target.getHours()).padStart(2, '0');
+  const mm = String(target.getMinutes()).padStart(2, '0');
+  return {
+    date: `${y}-${m}-${d}`,
+    time: `${hh}:${mm}`,
+    dueAtIso: target.toISOString(),
+  };
+}
+
+function parseRelativeOffsetSeconds(text) {
+  const norm = normalizeVi(text);
+  if (norm.includes('nua tieng') || norm.includes('nua gio')) return 30 * 60;
+  if (norm.includes('vai giay')) return 10;
+  if (norm.includes('vai phut')) return 5 * 60;
+  if (norm.includes('vai tieng') || norm.includes('vai gio')) return 120 * 60;
+
+  const hourHalf = norm.match(/(\d{1,2})\s*(?:tieng|gio)\s*ruoi\s*(?:nua|sau)?/);
+  if (hourHalf) return (Number(hourHalf[1]) * 60 + 30) * 60;
+
+  const wordNumMap = { mot: 1, hai: 2, ba: 3, bon: 4, nam: 5, sau: 6, muoi: 10, lam: 15 };
+  const secMatch = norm.match(/(\d{1,3}|muoi|lam|nam)\s*giay\s*(?:nua|sau)/);
+  if (secMatch) {
+    const val = Number(secMatch[1]) || wordNumMap[secMatch[1]] || 10;
+    return val;
+  }
+
+  const hrMatch = norm.match(/(\d{1,2}|mot|hai|ba|bon|nam|sau)\s*(?:tieng|gio)\s*(?:nua|sau)/);
+  if (hrMatch) {
+    const val = Number(hrMatch[1]) || wordNumMap[hrMatch[1]] || 1;
+    return val * 3600;
+  }
+
+  const minMatch = norm.match(/(\d{1,3}|mot|hai|ba|bon|nam|muoi|lam)\s*phut\s*(?:nua|sau)/);
+  if (minMatch) {
+    const val = Number(minMatch[1]) || wordNumMap[minMatch[1]] || 5;
+    return val * 60;
+  }
+
+  return null;
+}
+
 function extractCleanEventTitle(rawText) {
   const stopBoundary = '(?<=^|\\s)';
   const endBoundary = '(?=\\s|$|[,.!?;])';
   let t = rawText
-    .replace(new RegExp(`${stopBoundary}(?:đặt lịch|tạo lịch|tao lich|thêm lịch|nhắc bác|nhắc tôi|ghi lịch|hẹn lịch|giúp bác|giúp tôi|cho bác|cho tôi|hãy|làm ơn|nhé|ạ)${endBoundary}`, 'gi'), ' ')
+    .replace(new RegExp(`${stopBoundary}(?:đặt lịch|tạo lịch|tao lich|thêm lịch|nhắc bác|nhắc tôi|ghi lịch|hẹn lịch|giúp bác|giúp tôi|cho bác|cho tôi|hãy|làm ơn|nhé|ạ|cần làm|cần)${endBoundary}`, 'gi'), ' ')
     .replace(new RegExp(`${stopBoundary}(?:tại|ở)\\s+[^,.!?;\\n]{3,60}`, 'gi'), ' ')
+    .replace(new RegExp(`${stopBoundary}(?:nửa tiếng|nửa giờ|vài giây|vài phút|vài tiếng|vài giờ|\\d{1,3}\\s*(?:giây|phút|tiếng|giờ)(?:\\s*rưỡi)?)\\s*(?:nữa|sau)?${endBoundary}`, 'gi'), ' ')
     .replace(new RegExp(`${stopBoundary}(?:lúc|vào lúc)?\\s*\\d{1,2}\\s*(?:giờ|h|:)\\s*(?:\\d{1,2}|rưỡi)?\\s*(?:sáng|trưa|chiều|tối|đêm)?${endBoundary}`, 'gi'), ' ')
-    .replace(new RegExp(`${stopBoundary}(?:ngày mai|ngày kia|ngày mốt|hôm nay|sáng nay|trưa nay|chiều nay|tối nay|thứ\\s+(?:hai|ba|tư|năm|sáu|bảy|\\d)|chủ nhật)${endBoundary}`, 'gi'), ' ')
+    .replace(new RegExp(`${stopBoundary}(?:ngày\\s+\\d{1,2}\\s+tháng\\s+\\d{1,2}|ngày\\s+\\d{1,2}|ngày mai|ngày kia|ngày mốt|hôm nay|sáng nay|trưa nay|chiều nay|tối nay|thứ\\s+(?:hai|ba|tư|năm|sáu|bảy|\\d)|chủ nhật)${endBoundary}`, 'gi'), ' ')
     .replace(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{4})?\b/g, ' ')
     .replace(new RegExp(`${stopBoundary}(?:vào|đi|buổi sáng|buổi trưa|buổi chiều|buổi tối)${endBoundary}`, 'gi'), ' ')
     .replace(/\s+/g, ' ')
@@ -401,9 +448,13 @@ export function tryExecuteVoiceAction(text, elderly, contextLabel = 'general') {
   }
 
   // -----------------------------------------------------------
-  // ACTION 2B: SCHEDULE NEW CALENDAR EVENT
+  // ACTION 2B: SCHEDULE NEW CALENDAR EVENT (supports relative offset + "ngày X tháng Y")
   // -----------------------------------------------------------
+  const offsetSeconds = parseRelativeOffsetSeconds(text);
+  const hasExplicitDateOrMonth = /\bngay\s+\d{1,2}\s+thang\s+\d{1,2}\b/.test(norm) || /\b\d{1,2}[\/\-]\d{1,2}\b/.test(text);
   const isScheduleCommand =
+    offsetSeconds !== null ||
+    hasExplicitDateOrMonth ||
     norm.includes('dat lich') ||
     norm.includes('tao lich') ||
     norm.includes('them lich') ||
@@ -413,8 +464,9 @@ export function tryExecuteVoiceAction(text, elderly, contextLabel = 'general') {
       !norm.includes('uong thuoc'));
 
   if (isScheduleCommand) {
-    const parsedDate = parseRelativeDateVi(text) || dateOffsetStr(1);
-    const parsedTime = parseTimeVi(text) || '08:00';
+    const offsetDT = offsetSeconds !== null ? formatDateTimeFromSeconds(offsetSeconds) : null;
+    const parsedDate = offsetDT?.date || parseRelativeDateVi(text) || dateOffsetStr(1);
+    const parsedTime = offsetDT?.time || parseTimeVi(text) || '08:00';
     const location = extractLocation(text);
     const category = inferCategory(text);
     const title = extractCleanEventTitle(text);
@@ -426,6 +478,7 @@ export function tryExecuteVoiceAction(text, elderly, contextLabel = 'general') {
       category,
       date: parsedDate,
       time: parsedTime,
+      dueAtIso: offsetDT?.dueAtIso || null,
       location,
       notes: `Đặt bằng giọng nói: "${text}"`,
       createdBy: elderly.id,

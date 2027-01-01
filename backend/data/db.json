@@ -39,7 +39,7 @@
       },
       "safetyStatus": "stable",
       "safetyMessage": "Bác ổn (Đã báo an toàn)",
-      "lastCheckInAt": "2026-12-29T15:52:11.080Z",
+      "lastCheckInAt": "2027-01-01T16:31:23.112Z",
       "cameraSensorEnabled": true,
       "isActive": true,
       "createdAt": "2026-11-25T02:10:00.000Z"
@@ -107,7 +107,8 @@
         "2026-12-24": true,
         "2026-12-25": true,
         "2026-12-27": true,
-        "2026-12-28": true
+        "2026-12-28": true,
+        "2027-01-01": true
       },
       "logMeta": {
         "2026-12-27": {
@@ -118,6 +119,11 @@
         "2026-12-28": {
           "updatedAt": "2026-12-28T00:36:53.625Z",
           "source": "voice_command"
+        },
+        "2027-01-01": {
+          "updatedAt": "2027-01-01T16:34:21.356Z",
+          "idempotencyKey": null,
+          "syncedFromOffline": false
         }
       }
     },
@@ -136,7 +142,8 @@
         "2026-12-24": false,
         "2026-12-25": false,
         "2026-12-27": true,
-        "2026-12-28": true
+        "2026-12-28": true,
+        "2027-01-01": true
       },
       "logMeta": {
         "2026-12-27": {
@@ -147,6 +154,11 @@
         "2026-12-28": {
           "updatedAt": "2026-12-28T00:37:20.629Z",
           "source": "voice_command"
+        },
+        "2027-01-01": {
+          "updatedAt": "2027-01-01T16:34:22.327Z",
+          "idempotencyKey": null,
+          "syncedFromOffline": false
         }
       }
     },
@@ -164,11 +176,17 @@
         "2026-12-23": true,
         "2026-12-24": true,
         "2026-12-25": false,
-        "2026-12-27": true
+        "2026-12-27": true,
+        "2027-01-01": true
       },
       "logMeta": {
         "2026-12-27": {
           "updatedAt": "2026-12-27T14:39:07.152Z",
+          "idempotencyKey": null,
+          "syncedFromOffline": false
+        },
+        "2027-01-01": {
+          "updatedAt": "2027-01-01T16:34:22.921Z",
           "idempotencyKey": null,
           "syncedFromOffline": false
         }
@@ -332,9 +350,153 @@
       "notes": "Đặt bằng giọng nói: \"Đặt lịch ngày mai lúc 8 giờ 30 tái khám tim mạch tại Bệnh viện Đa khoa\"",
       "createdBy": "el_nguyenvana_001",
       "createdVia": "voice"
+    },
+    {
+      "id": "evt_24adb4321810",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Đứng dậy",
+      "category": "routine",
+      "date": "2027-01-01",
+      "time": "23:53",
+      "dueAtIso": "2027-01-01T16:53:29.303Z",
+      "location": "",
+      "notes": "Đặt bằng giọng nói: \"5 giây nữa đứng dậy\"",
+      "createdBy": "el_nguyenvana_001",
+      "createdVia": "voice"
     }
   ],
   "alerts": [
+    {
+      "id": "alt_6c5d765c0117",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Tương tác An Lão AI",
+      "description": "Dạ Bác Ba ơi, bác hãy nằm nghỉ ngơi và đừng tự ý uống thêm thuốc gì lúc này nhé. Bác hãy gọi ngay cho anh Minh qua số 0912345678 để anh đo lại huyết áp cho bác ạ. Theo tài liệu [1], nếu đau đầu kèm huyết áp cao, bác cần báo người thân đưa đi kiểm tra y tế ngay để đảm bảo an toàn bác nha.",
+      "domain": "healthcare",
+      "riskLevel": "high",
+      "source": "ai_chat",
+      "derivedFromChat": true,
+      "bypassDigest": false,
+      "status": "open",
+      "escalationLevel": 1,
+      "humanInTheLoopRequired": true,
+      "structuredJson": {
+        "intent": "health_symptom_report",
+        "domain": "healthcare",
+        "risk_level": "high",
+        "confidence": 1,
+        "action_required": "medical_check_and_family_notification",
+        "source_citation": "rag_health_bp",
+        "human_in_the_loop_required": true,
+        "safety_disclaimer": "Con không phải là bác sĩ và không thể chẩn đoán bệnh. Bác cần liên hệ với người thân hoặc bác sĩ ngay để kiểm tra tình trạng sức khỏe.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, bác hãy nằm nghỉ ngơi và đừng tự ý uống thêm thuốc gì lúc này nhé. Bác hãy gọi ngay cho anh Minh qua số 0912345678 để anh đo lại huyết áp cho bác ạ. Theo tài liệu [1], nếu đau đầu kèm huyết áp cao, bác cần báo người thân đưa đi kiểm tra y tế ngay để đảm bảo an toàn bác nha.",
+        "source_ids": [
+          "rag_health_bp"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-01-01"
+      },
+      "createdAt": "2027-01-01T16:40:02.841Z",
+      "handledBy": null,
+      "handledNote": null,
+      "handledAt": null
+    },
+    {
+      "id": "alt_5d4aa618fa8b",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Tương tác An Lão AI",
+      "description": "Dạ Bác Ba ơi, bác nằm nghỉ ngơi và đừng tự ý uống thêm thuốc gì lúc này nhé. Bác hãy gọi ngay cho anh Minh qua số 0912345678 để anh theo dõi tình hình sức khỏe cho bác ạ. Nếu cơn đau không giảm hoặc thấy mệt thêm, bác nhớ báo anh đưa đi khám ngay bác nha.",
+      "domain": "health",
+      "riskLevel": "medium",
+      "source": "ai_chat",
+      "derivedFromChat": true,
+      "bypassDigest": false,
+      "status": "open",
+      "escalationLevel": 1,
+      "humanInTheLoopRequired": true,
+      "structuredJson": {
+        "intent": "report_symptom",
+        "domain": "health",
+        "risk_level": "medium",
+        "confidence": 0.95,
+        "action_required": "notify_caregiver_and_monitor",
+        "source_citation": "rag_health_bp",
+        "human_in_the_loop_required": true,
+        "safety_disclaimer": "Con là trợ lý AI, không phải bác sĩ và không thể chẩn đoán bệnh. Bác tuyệt đối không tự ý dùng thuốc giảm đau hay thuốc lạ khi chưa có chỉ định y tế.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, bác nằm nghỉ ngơi và đừng tự ý uống thêm thuốc gì lúc này nhé. Bác hãy gọi ngay cho anh Minh qua số 0912345678 để anh theo dõi tình hình sức khỏe cho bác ạ. Nếu cơn đau không giảm hoặc thấy mệt thêm, bác nhớ báo anh đưa đi khám ngay bác nha.",
+        "source_ids": [
+          "rag_health_bp"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-01-01"
+      },
+      "createdAt": "2027-01-01T16:37:39.514Z",
+      "handledBy": null,
+      "handledNote": null,
+      "handledAt": null
+    },
+    {
+      "id": "alt_ef8722782f60",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Tương tác An Lão AI",
+      "description": "Dạ Bác Ba ơi, theo nhật ký thì hôm nay bác đã uống đủ thuốc huyết áp, tiểu đường và Canxi rồi ạ. Bác tuyệt đối không được uống thêm để tránh bị hạ đường huyết hay huyết áp thấp; bác hãy gọi anh Minh (0912345678) để kiểm tra lại cho chắc chắn nhé. Bác nhớ ăn nhiều rau xanh và đi bộ nhẹ nhàng để giữ sức khỏe ổn định ạ.",
+      "domain": "health",
+      "riskLevel": "high",
+      "source": "ai_chat",
+      "derivedFromChat": true,
+      "bypassDigest": false,
+      "status": "open",
+      "escalationLevel": 1,
+      "humanInTheLoopRequired": true,
+      "structuredJson": {
+        "intent": "medication_status_discrepancy",
+        "domain": "health",
+        "risk_level": "high",
+        "confidence": 1,
+        "action_required": "verify_with_caregiver",
+        "source_citation": "rag_health_bp, rag_health_diabetes",
+        "human_in_the_loop_required": true,
+        "safety_disclaimer": "Con không được phép thay đổi liều lượng thuốc hay chẩn đoán; bác vui lòng liên hệ anh Minh hoặc bác sĩ để xác nhận lại lịch uống thuốc chính xác.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, theo nhật ký thì hôm nay bác đã uống đủ thuốc huyết áp, tiểu đường và Canxi rồi ạ. Bác tuyệt đối không được uống thêm để tránh bị hạ đường huyết hay huyết áp thấp; bác hãy gọi anh Minh (0912345678) để kiểm tra lại cho chắc chắn nhé. Bác nhớ ăn nhiều rau xanh và đi bộ nhẹ nhàng để giữ sức khỏe ổn định ạ.",
+        "source_ids": [
+          "rag_health_bp"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-01-01"
+      },
+      "createdAt": "2027-01-01T16:34:49.997Z",
+      "handledBy": null,
+      "handledNote": null,
+      "handledAt": null
+    },
+    {
+      "id": "alt_5f4c542be67b",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Check-in an toàn từ người cao tuổi",
+      "description": "Nguyễn Văn A vừa bấm báo \"Con ơi, bác ổn\".",
+      "domain": "Chăm sóc tại nhà",
+      "riskLevel": "low",
+      "source": "check_in",
+      "status": "resolved",
+      "humanInTheLoopRequired": false,
+      "structuredJson": {
+        "intent": "elderly_safe_check_in",
+        "domain": "Chăm sóc tại nhà",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "log_safe_status",
+        "source_citation": "Xác nhận trực tiếp từ người cao tuổi",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Trạng thái an toàn cập nhật theo thời gian thực.",
+        "spoken_reply_vi": "Con đã gửi tin nhắn \"Bác ổn\" tới Anh Minh (Con trai) rồi ạ! Chúc bác một ngày vui vẻ nhé."
+      },
+      "createdAt": "2027-01-01T16:31:23.112Z",
+      "handledBy": "Nguyễn Văn A",
+      "handledNote": "Tự xác nhận an toàn",
+      "handledAt": "2027-01-01T16:31:23.112Z"
+    },
     {
       "id": "alt_fed15e0d4dc8",
       "elderlyId": "el_nguyenvana_001",
@@ -892,6 +1054,637 @@
     }
   ],
   "interactions": [
+    {
+      "id": "int_426e75044544",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "Thủ tục xét tặng danh hiệu “Gia đình văn hóa”",
+      "aiReply": "Dạ Bác Ba ơi, thủ tục này sẽ do UBND xã mình bình xét hàng năm và thường hoàn thành trước ngày 25 tháng 11 ạ. Gia đình mình chỉ cần đạt từ 85 điểm dựa trên các tiêu chuẩn đạo đức và lối sống tại địa phương là được bác nhé. Bác có muốn con nhắn anh Minh tìm hiểu thêm giúp bác về việc đăng ký cho nhà mình không ạ?",
+      "domain": "social_welfare",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 4934,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 330,
+        "llmMs": 4603,
+        "guardrailMs": 1
+      },
+      "ragHits": [
+        {
+          "id": "doc_a71a6c669f_c1",
+          "source_id": "doc_a71a6c669f",
+          "effective_date": "2027-01-01",
+          "title": "chi-tiet-thu-tuc-6.006965-1798823020019 (đoạn 1/14)",
+          "sourceName": "Tài liệu tải lên: chi-tiet-thu-tuc-6.006965-1798823020019.pdf",
+          "officialUrl": ""
+        },
+        {
+          "id": "doc_a71a6c669f_c12",
+          "source_id": "doc_a71a6c669f",
+          "effective_date": "2027-01-01",
+          "title": "chi-tiet-thu-tuc-6.006965-1798823020019 (đoạn 12/14)",
+          "sourceName": "Tài liệu tải lên: chi-tiet-thu-tuc-6.006965-1798823020019.pdf",
+          "officialUrl": ""
+        }
+      ],
+      "structuredJson": {
+        "intent": "inquiry_administrative_procedure",
+        "domain": "social_welfare",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "doc_a71a6c669f",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Thông tin dựa trên quy định hành chính về danh hiệu văn hóa tại địa phương.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, thủ tục này sẽ do UBND xã mình bình xét hàng năm và thường hoàn thành trước ngày 25 tháng 11 ạ. Gia đình mình chỉ cần đạt từ 85 điểm dựa trên các tiêu chuẩn đạo đức và lối sống tại địa phương là được bác nhé. Bác có muốn con nhắn anh Minh tìm hiểu thêm giúp bác về việc đăng ký cho nhà mình không ạ?",
+        "source_ids": [
+          "doc_a71a6c669f"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2027-01-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T17:07:56.693Z"
+    },
+    {
+      "id": "int_deca5a5e9689",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "Thủ tục xét tặng danh hiệu “Gia đình văn hóa”",
+      "aiReply": "Dạ Bác Ba ơi, thường thì Tổ dân phố sẽ hướng dẫn mình đăng ký vào đầu năm, rồi cuối năm mọi người trong xóm sẽ họp bình xét dựa trên việc gia đình mình sống hòa thuận và chấp hành tốt quy định ạ. Sau đó, Ủy ban nhân dân cấp xã sẽ ra quyết định công nhận và tặng giấy khen cho nhà mình bác nhé.",
+      "domain": "social_regulations",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 21721,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 222,
+        "llmMs": 21499,
+        "guardrailMs": 0
+      },
+      "ragHits": [
+        {
+          "id": "rag_bhyt_cap_lai",
+          "source_id": "rag_bhyt_cap_lai",
+          "effective_date": "2025-07-01",
+          "title": "Thủ tục cấp lại / đổi thẻ BHYT bị mất hoặc hỏng",
+          "sourceName": "Cổng Dịch vụ công Quốc gia",
+          "officialUrl": "https://dichvucong.gov.vn"
+        },
+        {
+          "id": "rag_scam_police_otp",
+          "source_id": "rag_scam_police_otp",
+          "effective_date": "2026-01-01",
+          "title": "Cảnh báo thủ đoạn giả danh Công an, BHXH, chiếm đoạt mã OTP người cao tuổi",
+          "sourceName": "VnExpress (cảnh báo cơ quan chức năng)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=lua+dao+nguoi+cao+tuoi+BHXH+cong+an+OTP"
+        }
+      ],
+      "structuredJson": {
+        "intent": "administrative_inquiry",
+        "domain": "social_regulations",
+        "risk_level": "low",
+        "confidence": 0.95,
+        "action_required": "none",
+        "source_citation": "",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, thường thì Tổ dân phố sẽ hướng dẫn mình đăng ký vào đầu năm, rồi cuối năm mọi người trong xóm sẽ họp bình xét dựa trên việc gia đình mình sống hòa thuận và chấp hành tốt quy định ạ. Sau đó, Ủy ban nhân dân cấp xã sẽ ra quyết định công nhận và tặng giấy khen cho nhà mình bác nhé.",
+        "source_ids": [
+          "rag_bhyt_cap_lai"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-07-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T17:06:06.170Z"
+    },
+    {
+      "id": "int_4ab6ce3c7f9f",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "5 giây nữa đứng dậy",
+      "aiReply": "Dạ con đã đặt lịch \"Đứng dậy\" vào ngày 01/01/2027 lúc 23:53 rồi ạ! Con cũng đã đồng bộ lên lịch của Anh Minh (Con trai) rồi nhé.",
+      "domain": "Chăm sóc tại nhà",
+      "riskLevel": "low",
+      "provider": "voice_action_engine",
+      "model": "vi-voice-action-v1",
+      "latencyMs": 8,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 5,
+        "guardrailMs": 3
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "voice_schedule_calendar_event",
+        "domain": "Chăm sóc tại nhà",
+        "risk_level": "low",
+        "confidence": 0.94,
+        "action_required": "none",
+        "source_citation": "Lịch sinh hoạt An Lão AI",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Nếu ngày giờ chưa đúng, bác có thể bấm \"Hoàn tác / Xóa\" ngay bên dưới hoặc nói lại ạ.",
+        "spoken_reply_vi": "Dạ con đã đặt lịch \"Đứng dậy\" vào ngày 01/01/2027 lúc 23:53 rồi ạ! Con cũng đã đồng bộ lên lịch của Anh Minh (Con trai) rồi nhé."
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:53:24.306Z"
+    },
+    {
+      "id": "int_6dcd75f3d70c",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "30 giây nữa cần bắt taxi",
+      "aiReply": "Dạ Bác Ba ơi, bác đi cẩn thận nhé! Bác nhớ cầm chắc điện thoại và kiểm tra ví tiền, chìa khóa chưa ạ? Bác đừng quên nhắn cho anh Minh một tiếng để anh yên tâm khi bác ra ngoài bác nha.",
+      "domain": "social_safety",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 3713,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 3713,
+        "guardrailMs": 0
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "travel_notification",
+        "domain": "social_safety",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "remind_essentials_and_contact",
+        "source_citation": "",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, bác đi cẩn thận nhé! Bác nhớ cầm chắc điện thoại và kiểm tra ví tiền, chìa khóa chưa ạ? Bác đừng quên nhắn cho anh Minh một tiếng để anh yên tâm khi bác ra ngoài bác nha.",
+        "source_ids": [],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": null
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:49:08.622Z"
+    },
+    {
+      "id": "int_cc6b6b1331fc",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "1 phút nữa đi bắt taxi",
+      "aiReply": "Dạ Bác Ba ơi, bác chuẩn bị đi đâu mà vội thế ạ? Bác nhớ kiểm tra kỹ xem đã mang theo điện thoại, chìa khóa và túi thuốc cá nhân chưa nhé. Bác cũng nên nhắn cho anh Minh một tiếng để anh yên tâm khi bác ra ngoài bác nha!",
+      "domain": "lifestyle",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 4296,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 4296,
+        "guardrailMs": 0
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "travel_notification",
+        "domain": "lifestyle",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, bác chuẩn bị đi đâu mà vội thế ạ? Bác nhớ kiểm tra kỹ xem đã mang theo điện thoại, chìa khóa và túi thuốc cá nhân chưa nhé. Bác cũng nên nhắn cho anh Minh một tiếng để anh yên tâm khi bác ra ngoài bác nha!",
+        "source_ids": [],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": null
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:46:53.176Z"
+    },
+    {
+      "id": "int_198878ffa650",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "tôi thích phim gì và thích những nhân vật nào",
+      "aiReply": "Dạ Bác Ba ơi, bác từng kể với con là bác thích xem phim cung đấu như \"Như Ý truyện\" và cả phim \"Chainsaw Man\" nữa ạ. Bác còn nói là thấy rất thương cho nhân vật Reze trong phim đó. Bác vẫn đang theo dõi những bộ phim này hay có tìm thêm phim mới nào hay không ạ?",
+      "domain": "lifestyle_entertainment",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 4179,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 1,
+        "llmMs": 4178,
+        "guardrailMs": 0
+      },
+      "ragHits": [
+        {
+          "id": "rag_scam_bhyt_upgrade",
+          "source_id": "rag_scam_bhyt_upgrade",
+          "effective_date": "2026-01-01",
+          "title": "Nhận diện cuộc gọi lừa đảo “nâng cấp / đồng bộ thẻ BHYT”",
+          "sourceName": "Bảo hiểm xã hội Việt Nam (BHXH VN)",
+          "officialUrl": "https://baohiemxahoi.gov.vn"
+        },
+        {
+          "id": "rag_health_bp",
+          "source_id": "rag_health_bp",
+          "effective_date": "2025-01-01",
+          "title": "Hướng dẫn đo huyết áp đúng cách & phòng ngừa tăng huyết áp ở người cao tuổi",
+          "sourceName": "VnExpress Sức khỏe (tổng hợp hướng dẫn y khoa)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=do+huyet+ap+dung+cach+nguoi+cao+tuoi"
+        }
+      ],
+      "structuredJson": {
+        "intent": "personal_preference_query",
+        "domain": "lifestyle_entertainment",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, bác từng kể với con là bác thích xem phim cung đấu như \"Như Ý truyện\" và cả phim \"Chainsaw Man\" nữa ạ. Bác còn nói là thấy rất thương cho nhân vật Reze trong phim đó. Bác vẫn đang theo dõi những bộ phim này hay có tìm thêm phim mới nào hay không ạ?",
+        "source_ids": [
+          "rag_scam_bhyt_upgrade"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2026-01-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:43:50.103Z"
+    },
+    {
+      "id": "int_ebc82790c4c8",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "Trong phim Chainsaw man Reze thấy tội Reze quá, sau này cô gái đó có hồi sinh không",
+      "aiReply": "Dạ Bác Ba ơi, nhân vật Reze đó sau này vẫn có xuất hiện lại nên bác đừng quá lo lắng nhé. Tuy nhiên phim này có nhiều cảnh khá mạnh bạo, bác nên chọn những bộ phim nhẹ nhàng hơn để giữ tinh thần thoải mái và huyết áp ổn định bác nha.",
+      "domain": "entertainment",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 6120,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 1,
+        "llmMs": 6119,
+        "guardrailMs": 0
+      },
+      "ragHits": [
+        {
+          "id": "rag_health_bp",
+          "source_id": "rag_health_bp",
+          "effective_date": "2025-01-01",
+          "title": "Hướng dẫn đo huyết áp đúng cách & phòng ngừa tăng huyết áp ở người cao tuổi",
+          "sourceName": "VnExpress Sức khỏe (tổng hợp hướng dẫn y khoa)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=do+huyet+ap+dung+cach+nguoi+cao+tuoi"
+        },
+        {
+          "id": "rag_bhyt_cap_lai",
+          "source_id": "rag_bhyt_cap_lai",
+          "effective_date": "2025-07-01",
+          "title": "Thủ tục cấp lại / đổi thẻ BHYT bị mất hoặc hỏng",
+          "sourceName": "Cổng Dịch vụ công Quốc gia",
+          "officialUrl": "https://dichvucong.gov.vn"
+        },
+        {
+          "id": "rag_tro_cap_nct",
+          "source_id": "rag_tro_cap_nct",
+          "effective_date": "2025-07-01",
+          "title": "Chế độ trợ cấp xã hội & hưu trí xã hội cho người cao tuổi",
+          "sourceName": "Cổng Dịch vụ công Quốc gia / Bộ Y tế & Lao động",
+          "officialUrl": "https://dichvucong.gov.vn"
+        }
+      ],
+      "structuredJson": {
+        "intent": "casual_chat",
+        "domain": "entertainment",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Nội dung phim có nhiều cảnh hành động mạnh và bạo lực có thể ảnh hưởng đến tâm lý hoặc huyết áp của người cao tuổi.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, nhân vật Reze đó sau này vẫn có xuất hiện lại nên bác đừng quá lo lắng nhé. Tuy nhiên phim này có nhiều cảnh khá mạnh bạo, bác nên chọn những bộ phim nhẹ nhàng hơn để giữ tinh thần thoải mái và huyết áp ổn định bác nha.",
+        "source_ids": [
+          "rag_health_bp"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-01-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:41:06.162Z"
+    },
+    {
+      "id": "int_4c86ebb97d0b",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "hôm nay thấy đau đầu",
+      "aiReply": "Dạ Bác Ba ơi, bác hãy nằm nghỉ ngơi và đừng tự ý uống thêm thuốc gì lúc này nhé. Bác hãy gọi ngay cho anh Minh qua số 0912345678 để anh đo lại huyết áp cho bác ạ. Theo tài liệu [1], nếu đau đầu kèm huyết áp cao, bác cần báo người thân đưa đi kiểm tra y tế ngay để đảm bảo an toàn bác nha.",
+      "domain": "healthcare",
+      "riskLevel": "high",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 5055,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 1,
+        "llmMs": 5054,
+        "guardrailMs": 0
+      },
+      "ragHits": [
+        {
+          "id": "rag_health_bp",
+          "source_id": "rag_health_bp",
+          "effective_date": "2025-01-01",
+          "title": "Hướng dẫn đo huyết áp đúng cách & phòng ngừa tăng huyết áp ở người cao tuổi",
+          "sourceName": "VnExpress Sức khỏe (tổng hợp hướng dẫn y khoa)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=do+huyet+ap+dung+cach+nguoi+cao+tuoi"
+        }
+      ],
+      "structuredJson": {
+        "intent": "health_symptom_report",
+        "domain": "healthcare",
+        "risk_level": "high",
+        "confidence": 1,
+        "action_required": "medical_check_and_family_notification",
+        "source_citation": "rag_health_bp",
+        "human_in_the_loop_required": true,
+        "safety_disclaimer": "Con không phải là bác sĩ và không thể chẩn đoán bệnh. Bác cần liên hệ với người thân hoặc bác sĩ ngay để kiểm tra tình trạng sức khỏe.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, bác hãy nằm nghỉ ngơi và đừng tự ý uống thêm thuốc gì lúc này nhé. Bác hãy gọi ngay cho anh Minh qua số 0912345678 để anh đo lại huyết áp cho bác ạ. Theo tài liệu [1], nếu đau đầu kèm huyết áp cao, bác cần báo người thân đưa đi kiểm tra y tế ngay để đảm bảo an toàn bác nha.",
+        "source_ids": [
+          "rag_health_bp"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-01-01"
+      },
+      "extractedHealthSummary": "Triệu chứng: Đau đầu",
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:40:02.841Z"
+    },
+    {
+      "id": "int_1ca4a79391c3",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "hôm nay thấy bụng hơi đau",
+      "aiReply": "Dạ Bác Ba ơi, bác nằm nghỉ ngơi và đừng tự ý uống thêm thuốc gì lúc này nhé. Bác hãy gọi ngay cho anh Minh qua số 0912345678 để anh theo dõi tình hình sức khỏe cho bác ạ. Nếu cơn đau không giảm hoặc thấy mệt thêm, bác nhớ báo anh đưa đi khám ngay bác nha.",
+      "domain": "health",
+      "riskLevel": "medium",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 5631,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 1,
+        "llmMs": 5630,
+        "guardrailMs": 0
+      },
+      "ragHits": [
+        {
+          "id": "rag_health_bp",
+          "source_id": "rag_health_bp",
+          "effective_date": "2025-01-01",
+          "title": "Hướng dẫn đo huyết áp đúng cách & phòng ngừa tăng huyết áp ở người cao tuổi",
+          "sourceName": "VnExpress Sức khỏe (tổng hợp hướng dẫn y khoa)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=do+huyet+ap+dung+cach+nguoi+cao+tuoi"
+        }
+      ],
+      "structuredJson": {
+        "intent": "report_symptom",
+        "domain": "health",
+        "risk_level": "medium",
+        "confidence": 0.95,
+        "action_required": "notify_caregiver_and_monitor",
+        "source_citation": "rag_health_bp",
+        "human_in_the_loop_required": true,
+        "safety_disclaimer": "Con là trợ lý AI, không phải bác sĩ và không thể chẩn đoán bệnh. Bác tuyệt đối không tự ý dùng thuốc giảm đau hay thuốc lạ khi chưa có chỉ định y tế.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, bác nằm nghỉ ngơi và đừng tự ý uống thêm thuốc gì lúc này nhé. Bác hãy gọi ngay cho anh Minh qua số 0912345678 để anh theo dõi tình hình sức khỏe cho bác ạ. Nếu cơn đau không giảm hoặc thấy mệt thêm, bác nhớ báo anh đưa đi khám ngay bác nha.",
+        "source_ids": [
+          "rag_health_bp"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-01-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:37:39.514Z"
+    },
+    {
+      "id": "int_47d9afc59dd5",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "hôm nay coi phim cung đấu rất hay, thích xem Như Ý truyện",
+      "aiReply": "Dạ Bác Ba ơi, phim Như Ý truyện đó hay và kịch tính lắm ạ, con mừng vì bác có thời gian giải trí vui vẻ. Bác nhớ đừng ngồi xem quá lâu, thỉnh thoảng đứng dậy vận động nhẹ và đừng thức quá khuya để giữ sức khỏe bác nhé. Con thấy hôm nay bác đã uống đủ thuốc rồi, bác cứ an tâm nghỉ ngơi ạ.",
+      "domain": "entertainment",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 6433,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 2,
+        "llmMs": 6431,
+        "guardrailMs": 0
+      },
+      "ragHits": [
+        {
+          "id": "rag_health_bp",
+          "source_id": "rag_health_bp",
+          "effective_date": "2025-01-01",
+          "title": "Hướng dẫn đo huyết áp đúng cách & phòng ngừa tăng huyết áp ở người cao tuổi",
+          "sourceName": "VnExpress Sức khỏe (tổng hợp hướng dẫn y khoa)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=do+huyet+ap+dung+cach+nguoi+cao+tuoi"
+        },
+        {
+          "id": "rag_scam_bhyt_upgrade",
+          "source_id": "rag_scam_bhyt_upgrade",
+          "effective_date": "2026-01-01",
+          "title": "Nhận diện cuộc gọi lừa đảo “nâng cấp / đồng bộ thẻ BHYT”",
+          "sourceName": "Bảo hiểm xã hội Việt Nam (BHXH VN)",
+          "officialUrl": "https://baohiemxahoi.gov.vn"
+        }
+      ],
+      "structuredJson": {
+        "intent": "social_sharing",
+        "domain": "entertainment",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Thông tin mang tính chất tham khảo, không thay thế tư vấn y tế chuyên môn.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, phim Như Ý truyện đó hay và kịch tính lắm ạ, con mừng vì bác có thời gian giải trí vui vẻ. Bác nhớ đừng ngồi xem quá lâu, thỉnh thoảng đứng dậy vận động nhẹ và đừng thức quá khuya để giữ sức khỏe bác nhé. Con thấy hôm nay bác đã uống đủ thuốc rồi, bác cứ an tâm nghỉ ngơi ạ.",
+        "source_ids": [
+          "rag_health_bp"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-01-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:36:43.555Z"
+    },
+    {
+      "id": "int_6ceb8d829f78",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "hôm nay chưa uống thuốc",
+      "aiReply": "Dạ Bác Ba ơi, theo nhật ký thì hôm nay bác đã uống đủ thuốc huyết áp, tiểu đường và Canxi rồi ạ. Bác tuyệt đối không được uống thêm để tránh bị hạ đường huyết hay huyết áp thấp; bác hãy gọi anh Minh (0912345678) để kiểm tra lại cho chắc chắn nhé. Bác nhớ ăn nhiều rau xanh và đi bộ nhẹ nhàng để giữ sức khỏe ổn định ạ.",
+      "domain": "health",
+      "riskLevel": "high",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 6942,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 1,
+        "llmMs": 6940,
+        "guardrailMs": 1
+      },
+      "ragHits": [
+        {
+          "id": "rag_health_bp",
+          "source_id": "rag_health_bp",
+          "effective_date": "2025-01-01",
+          "title": "Hướng dẫn đo huyết áp đúng cách & phòng ngừa tăng huyết áp ở người cao tuổi",
+          "sourceName": "VnExpress Sức khỏe (tổng hợp hướng dẫn y khoa)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=do+huyet+ap+dung+cach+nguoi+cao+tuoi"
+        },
+        {
+          "id": "rag_health_diabetes",
+          "source_id": "rag_health_diabetes",
+          "effective_date": "2025-01-01",
+          "title": "Ăn uống kiểm soát đường huyết cho người cao tuổi mắc tiểu đường",
+          "sourceName": "VnExpress Sức khỏe",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=tieu+duong+nguoi+cao+tuoi+kiem+soat+duong+huyet"
+        },
+        {
+          "id": "rag_bhyt_dung_tuyen",
+          "source_id": "rag_bhyt_dung_tuyen",
+          "effective_date": "2025-07-01",
+          "title": "Hướng dẫn đi khám bệnh BHYT đúng tuyến cho người cao tuổi",
+          "sourceName": "Bảo hiểm xã hội Việt Nam (BHXH VN)",
+          "officialUrl": "https://baohiemxahoi.gov.vn"
+        }
+      ],
+      "structuredJson": {
+        "intent": "medication_status_discrepancy",
+        "domain": "health",
+        "risk_level": "high",
+        "confidence": 1,
+        "action_required": "verify_with_caregiver",
+        "source_citation": "rag_health_bp, rag_health_diabetes",
+        "human_in_the_loop_required": true,
+        "safety_disclaimer": "Con không được phép thay đổi liều lượng thuốc hay chẩn đoán; bác vui lòng liên hệ anh Minh hoặc bác sĩ để xác nhận lại lịch uống thuốc chính xác.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, theo nhật ký thì hôm nay bác đã uống đủ thuốc huyết áp, tiểu đường và Canxi rồi ạ. Bác tuyệt đối không được uống thêm để tránh bị hạ đường huyết hay huyết áp thấp; bác hãy gọi anh Minh (0912345678) để kiểm tra lại cho chắc chắn nhé. Bác nhớ ăn nhiều rau xanh và đi bộ nhẹ nhàng để giữ sức khỏe ổn định ạ.",
+        "source_ids": [
+          "rag_health_bp"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-01-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:34:49.997Z"
+    },
+    {
+      "id": "int_89c0f5c296d6",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "Minh có dặn gì không",
+      "aiReply": "Dạ Bác Ba ơi, anh Minh có dặn là bác nhớ ăn cơm tối với anh vào ngày thứ sáu tuần này đó ạ. Bác nhớ giữ gìn sức khỏe để đi ăn cùng anh cho vui nhé. Con cũng nhắc nhẹ bác đừng quên uống Vitamin D3 và Canxi vào lúc 8 giờ tối nay bác nha.",
+      "domain": "general_info",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 5586,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 1,
+        "llmMs": 5585,
+        "guardrailMs": 0
+      },
+      "ragHits": [
+        {
+          "id": "rag_bhyt_cap_lai",
+          "source_id": "rag_bhyt_cap_lai",
+          "effective_date": "2025-07-01",
+          "title": "Thủ tục cấp lại / đổi thẻ BHYT bị mất hoặc hỏng",
+          "sourceName": "Cổng Dịch vụ công Quốc gia",
+          "officialUrl": "https://dichvucong.gov.vn"
+        },
+        {
+          "id": "rag_scam_police_otp",
+          "source_id": "rag_scam_police_otp",
+          "effective_date": "2026-01-01",
+          "title": "Cảnh báo thủ đoạn giả danh Công an, BHXH, chiếm đoạt mã OTP người cao tuổi",
+          "sourceName": "VnExpress (cảnh báo cơ quan chức năng)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=lua+dao+nguoi+cao+tuoi+BHXH+cong+an+OTP"
+        },
+        {
+          "id": "rag_health_bp",
+          "source_id": "rag_health_bp",
+          "effective_date": "2025-01-01",
+          "title": "Hướng dẫn đo huyết áp đúng cách & phòng ngừa tăng huyết áp ở người cao tuổi",
+          "sourceName": "VnExpress Sức khỏe (tổng hợp hướng dẫn y khoa)",
+          "officialUrl": "https://vnexpress.net/tim-kiem?q=do+huyet+ap+dung+cach+nguoi+cao+tuoi"
+        }
+      ],
+      "structuredJson": {
+        "intent": "info_query_relative_note",
+        "domain": "general_info",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Thông tin dựa trên lời dặn mới nhất từ người thân trong hệ thống.",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, anh Minh có dặn là bác nhớ ăn cơm tối với anh vào ngày thứ sáu tuần này đó ạ. Bác nhớ giữ gìn sức khỏe để đi ăn cùng anh cho vui nhé. Con cũng nhắc nhẹ bác đừng quên uống Vitamin D3 và Canxi vào lúc 8 giờ tối nay bác nha.",
+        "source_ids": [
+          "rag_bhyt_cap_lai"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2025-07-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-01T16:34:03.655Z"
+    },
     {
       "id": "int_642a63b76084",
       "elderlyId": "el_nguyenvana_001",
@@ -1951,6 +2744,305 @@
   ],
   "auditLogs": [
     {
+      "id": "aud_4797f6146ad4",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-01T17:05:27.504Z",
+      "prevHash": "6f259bedd038a703b4d3fc75cdc7bcab90e4ada29f040fa6196f9a1c30e45653",
+      "entryHash": "98b3b3b7474c50e4a195fbc0be93f03189ed36ab47065e0cf3af89fde374eca1"
+    },
+    {
+      "id": "aud_b99fd542a19a",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T17:03:12.016Z",
+      "prevHash": "a2a1d517781e68778d0aeac1d3af1459f35193da531cc72bfda134af9c877c08",
+      "entryHash": "6f259bedd038a703b4d3fc75cdc7bcab90e4ada29f040fa6196f9a1c30e45653"
+    },
+    {
+      "id": "aud_487ccac6917f",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T17:03:12.008Z",
+      "prevHash": "44b1d84b111eb93e1a83b9dba2c368256ce7e3f0d959d26ffcc6a643e2a2e5eb",
+      "entryHash": "a2a1d517781e68778d0aeac1d3af1459f35193da531cc72bfda134af9c877c08"
+    },
+    {
+      "id": "aud_fc19d67b87bd",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-01T17:03:07.494Z",
+      "prevHash": "352ced73bcafac14b36b5b8183eaf5d98f0b0bb3550d4b796955f01330ac4820",
+      "entryHash": "44b1d84b111eb93e1a83b9dba2c368256ce7e3f0d959d26ffcc6a643e2a2e5eb"
+    },
+    {
+      "id": "aud_dbfe5f54d8ff",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-01T16:40:27.306Z",
+      "prevHash": "81e534be3dd9a83a26b75f2625d0dd6326d34e4b58a805aebdd03b9f3fcbbada",
+      "entryHash": "352ced73bcafac14b36b5b8183eaf5d98f0b0bb3550d4b796955f01330ac4820"
+    },
+    {
+      "id": "aud_82dc3e8466ae",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-01T16:40:12.295Z",
+      "prevHash": "642d55c1f9615d844156dfa14c0934135e497a72748229b5f99baf3c6226bbe7",
+      "entryHash": "81e534be3dd9a83a26b75f2625d0dd6326d34e4b58a805aebdd03b9f3fcbbada"
+    },
+    {
+      "id": "aud_bd9c042ba70c",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-01T16:39:46.364Z",
+      "prevHash": "4d9fdd6e42a9bb68b6eb984a749fcefdff294dee1e178ba727ec4aaab15f3b8f",
+      "entryHash": "642d55c1f9615d844156dfa14c0934135e497a72748229b5f99baf3c6226bbe7"
+    },
+    {
+      "id": "aud_ba2472fc351c",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-01T16:37:57.901Z",
+      "prevHash": "26a1c543564e4c7ff4d28e724c163b58a8c076360a67f69f483d455e87087b59",
+      "entryHash": "4d9fdd6e42a9bb68b6eb984a749fcefdff294dee1e178ba727ec4aaab15f3b8f"
+    },
+    {
+      "id": "aud_40129e0a9055",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-01T16:37:21.210Z",
+      "prevHash": "9e75643cd5fc5560b41f2d9a5d025228813c21076740b3aaa8dec512c8e71a51",
+      "entryHash": "26a1c543564e4c7ff4d28e724c163b58a8c076360a67f69f483d455e87087b59"
+    },
+    {
+      "id": "aud_994eff2ce200",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T16:37:14.381Z",
+      "prevHash": "c5270751943dc1c4acb2e770f228a565b94baf46a827618a29084d522c121901",
+      "entryHash": "9e75643cd5fc5560b41f2d9a5d025228813c21076740b3aaa8dec512c8e71a51"
+    },
+    {
+      "id": "aud_549281c5ab56",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T16:37:14.362Z",
+      "prevHash": "08763fb508cc109215a908c6b6e58df04f872c32ff9c543d430c7260bf9bf4a8",
+      "entryHash": "c5270751943dc1c4acb2e770f228a565b94baf46a827618a29084d522c121901"
+    },
+    {
+      "id": "aud_9fc92dff2610",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T16:37:07.110Z",
+      "prevHash": "7d3beea12d803d85ac623c4339f3a065e99e6dc7aa5ae5c5b357566036c8b13a",
+      "entryHash": "08763fb508cc109215a908c6b6e58df04f872c32ff9c543d430c7260bf9bf4a8"
+    },
+    {
+      "id": "aud_8f1e593196d2",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T16:37:07.103Z",
+      "prevHash": "7f29de592437a50fdd8ef82842ef82d524ab0a637392e2bf2da476372037e113",
+      "entryHash": "7d3beea12d803d85ac623c4339f3a065e99e6dc7aa5ae5c5b357566036c8b13a"
+    },
+    {
+      "id": "aud_b44a752a214b",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-01T16:37:06.004Z",
+      "prevHash": "8308f3eb6f0a3a6d91f82aff736acd72f45cc4f5e353e3d36ecee6fb97bc3e64",
+      "entryHash": "7f29de592437a50fdd8ef82842ef82d524ab0a637392e2bf2da476372037e113"
+    },
+    {
+      "id": "aud_741a74c94de2",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-01T16:36:11.269Z",
+      "prevHash": "3494c48874ca660885e1c5723df118acf75ed13c03686669163a91f551a5c98d",
+      "entryHash": "8308f3eb6f0a3a6d91f82aff736acd72f45cc4f5e353e3d36ecee6fb97bc3e64"
+    },
+    {
+      "id": "aud_13493ddbcbd6",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T16:35:31.074Z",
+      "prevHash": "d60058d1ec223cee5f62cc88eee9614ff8e4082c1f39cb47209fd5f707d36e31",
+      "entryHash": "3494c48874ca660885e1c5723df118acf75ed13c03686669163a91f551a5c98d"
+    },
+    {
+      "id": "aud_696850cc08e3",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T16:35:31.067Z",
+      "prevHash": "85d5a28b8f22bb63e411d671f969c924169bfaf8c2d6b7f6157919efd7aa25a0",
+      "entryHash": "d60058d1ec223cee5f62cc88eee9614ff8e4082c1f39cb47209fd5f707d36e31"
+    },
+    {
+      "id": "aud_8029a66abe6f",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-01T16:35:07.583Z",
+      "prevHash": "fc74a692f82f157f2cca60e657355c25b81597af62fc1f3df6a8be1aff49f89f",
+      "entryHash": "85d5a28b8f22bb63e411d671f969c924169bfaf8c2d6b7f6157919efd7aa25a0"
+    },
+    {
+      "id": "aud_0a93ededc026",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-01T16:33:45.568Z",
+      "prevHash": "e74aa9f43f768ceb020b74d5b394b51731e4344d258e95ab12a6d03a596269b7",
+      "entryHash": "fc74a692f82f157f2cca60e657355c25b81597af62fc1f3df6a8be1aff49f89f"
+    },
+    {
+      "id": "aud_6f9c76afac86",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-01T16:33:07.870Z",
+      "prevHash": "342ddc800275d714d78c9afc4e5ddbc9634af4713f7f0873240e631c6fe615a1",
+      "entryHash": "e74aa9f43f768ceb020b74d5b394b51731e4344d258e95ab12a6d03a596269b7"
+    },
+    {
+      "id": "aud_3fc5d8dfa84e",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-01T16:30:45.812Z",
+      "prevHash": "0bec8b51ca27c14d116366819c9f7eda2f35346f7ad53bbeeb15963471de43b7",
+      "entryHash": "342ddc800275d714d78c9afc4e5ddbc9634af4713f7f0873240e631c6fe615a1"
+    },
+    {
+      "id": "aud_fb28a27e740f",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T16:30:20.692Z",
+      "prevHash": "56264e8d56c5ec8c9c3f55a5a32ebe95fbd2a98b8e2b2837d220eef3eb39f0de",
+      "entryHash": "0bec8b51ca27c14d116366819c9f7eda2f35346f7ad53bbeeb15963471de43b7"
+    },
+    {
+      "id": "aud_421328ed557b",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-01T16:30:20.683Z",
+      "prevHash": "6ffbe1d870f45753ea3ed55cb11fa4352d76df58157f73bdde214a456d45d25b",
+      "entryHash": "56264e8d56c5ec8c9c3f55a5a32ebe95fbd2a98b8e2b2837d220eef3eb39f0de"
+    },
+    {
       "id": "aud_f3e57161bdda",
       "actorId": "cg_minh_001",
       "actorName": "Nguyễn Hoàng Minh",
@@ -2537,6 +3629,24 @@
   ],
   "journalEntries": [
     {
+      "id": "jrn_11a2b3118cfe",
+      "elderlyId": "el_nguyenvana_001",
+      "date": "2027-01-01",
+      "source": "ai_chat_extracted",
+      "derivedFromChat": true,
+      "symptoms": [
+        "Đau đầu"
+      ],
+      "sleepQuality": "Chưa ghi nhận",
+      "painLevel": 0,
+      "bp": null,
+      "bloodSugar": null,
+      "note": "Triệu chứng: Đau đầu (Từ câu bác nói: \"hôm nay thấy đau đầu\")",
+      "recordedBy": "An Lão AI (tự trích xuất)",
+      "reviewed": false,
+      "createdAt": "2027-01-01T16:40:02.843Z"
+    },
+    {
       "id": "jrn_cfd7218b85f4",
       "elderlyId": "el_nguyenvana_001",
       "date": "2026-12-29",
@@ -2550,5 +3660,26 @@
       "createdAt": "2026-12-29T15:52:11.070Z"
     }
   ],
-  "familyNotes": []
+  "familyNotes": [
+    {
+      "id": "fnote_a29e1db1dc04",
+      "elderlyId": "el_nguyenvana_001",
+      "caregiverId": "cg_minh_001",
+      "authorName": "Nguyễn Hoàng Minh",
+      "authorRelation": "Con trai trưởng / Quản trị gia đình",
+      "category": "message",
+      "content": "ba nhớ ăn cơm tối với con ngày thứ sáu nha",
+      "pinned": true,
+      "createdAt": "2027-01-01T16:33:38.287Z"
+    }
+  ],
+  "elderlyMemories": [
+    {
+      "id": "mem_6d0e68444ee0",
+      "elderlyId": "el_nguyenvana_001",
+      "category": "Phim ảnh",
+      "fact": "tôi thích phim gì và thích những nhân vật nào",
+      "createdAt": "2027-01-01T16:43:50.105Z"
+    }
+  ]
 }

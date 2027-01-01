@@ -1,17 +1,42 @@
-import React, { useEffect, useState } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  HeartHandshake,
   ArrowLeft,
-  PhoneCall,
-  LogOut,
+  BellRing,
   CheckCircle2,
+  HeartHandshake,
+  LogOut,
+  PhoneCall,
   WifiOff,
 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { apiFetch, getOfflineQueueCount, useRealtimeStream } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
-import { apiFetch, getOfflineQueueCount } from '../api/client.js';
-import { useToast } from './Toast.jsx';
 import { SosModal } from './SosModal.jsx';
+import { useToast } from './Toast.jsx';
+
+function playReminderChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    [523.25, 659.25, 783.99].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.22);
+      osc.stop(ctx.currentTime + idx * 0.22 + 0.38);
+    });
+  } catch {
+    // ignore audio errors
+  }
+}
+
+const NOTIFIED_EVENTS_KEY = 'anlao_notified_events';
 
 export function ElderlyLayout() {
   const { user, logout, refreshMe } = useAuth();
@@ -22,6 +47,88 @@ export function ElderlyLayout() {
   const [sosOpen, setSosOpen] = useState(false);
   const [autoFallTrigger, setAutoFallTrigger] = useState(false);
   const [offlineCount, setOfflineCount] = useState(() => getOfflineQueueCount());
+  const [calendarEvents, setCalendarEvents] = useState([]);
+  const [dueReminder, setDueReminder] = useState(null);
+
+  const loadCalendar = () => {
+    apiFetch('/api/calendar')
+      .then((res) => setCalendarEvents(res.events || []))
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadCalendar();
+  }, []);
+
+  useRealtimeStream((evt) => {
+    if (evt === 'calendar:updated') loadCalendar();
+  });
+
+  // Global reminder watcher: checks every 15s and rings + speaks when an event is due
+  useEffect(() => {
+    const checkDue = () => {
+      const now = new Date();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      let notified = {};
+      try {
+        notified = JSON.parse(localStorage.getItem(NOTIFIED_EVENTS_KEY) || '{}');
+      } catch {
+        notified = {};
+      }
+
+      const nowMs = now.getTime();
+      const match = calendarEvents.find((evt) => {
+        const key = `${evt.id}_${evt.date}_${evt.time}`;
+        if (notified[key]) return false;
+        if (evt.dueAtIso) {
+          const dueMs = new Date(evt.dueAtIso).getTime();
+          return nowMs >= dueMs && nowMs - dueMs < 10 * 60 * 1000;
+        }
+        return evt.date === todayStr && evt.time === nowTime;
+      });
+
+      if (match) {
+        const key = `${match.id}_${match.date}_${match.time}`;
+        notified[key] = true;
+        localStorage.setItem(NOTIFIED_EVENTS_KEY, JSON.stringify(notified));
+        setDueReminder(match);
+        playReminderChime();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(
+            `Bác ơi, đã đến giờ ${match.title} lúc ${match.time}${match.location ? ` tại ${match.location}` : ''} rồi ạ!`
+          );
+          u.lang = 'vi-VN';
+          u.rate = 0.88;
+          window.speechSynthesis.speak(u);
+        }
+      }
+    };
+
+    checkDue();
+    const timer = setInterval(checkDue, 1000);
+    return () => clearInterval(timer);
+  }, [calendarEvents]);
+
+  const handleSnoozeReminder = async () => {
+    const evt = dueReminder;
+    setDueReminder(null);
+    if (!evt) return;
+    const snoozeDate = new Date(Date.now() + 5 * 60 * 1000);
+    const dStr = `${snoozeDate.getFullYear()}-${String(snoozeDate.getMonth() + 1).padStart(2, '0')}-${String(snoozeDate.getDate()).padStart(2, '0')}`;
+    const tStr = `${String(snoozeDate.getHours()).padStart(2, '0')}:${String(snoozeDate.getMinutes()).padStart(2, '0')}`;
+    try {
+      await apiFetch(`/api/calendar/${evt.id}`, {
+        method: 'PUT',
+        body: { date: dStr, time: tStr },
+      });
+      loadCalendar();
+      showToast(`Con sẽ nhắc lại "${evt.title}" lúc ${tStr} ạ!`, 'info');
+    } catch {
+      // ignore
+    }
+  };
 
   const isHome = location.pathname === '/elderly' || location.pathname === '/elderly/';
   const isEmergencyMode = user?.safetyStatus === 'critical';
@@ -163,7 +270,7 @@ export function ElderlyLayout() {
       </main>
 
       <footer className="mt-auto py-4 px-4 text-center text-xs text-gray-500 border-t border-sage-100 bg-white no-print">
-        An Lão AI — Trợ lý Sống Độc Lập • Quyền SOS luôn được ưu tiên cao nhất.
+        An Lão AI — Trợ lý Sống Độc Lập
       </footer>
 
       <SosModal
@@ -176,6 +283,41 @@ export function ElderlyLayout() {
         emergencyContact={user?.emergencyContact}
         onTriggered={() => refreshMe()}
       />
+
+      {/* Global Calendar Reminder Alarm Modal */}
+      {dueReminder && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-7 text-center shadow-2xl border-4 border-amber-300 space-y-5">
+            <div className="w-20 h-20 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center animate-bounce">
+              <BellRing className="w-10 h-10" />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold uppercase text-amber-700">Đã đến giờ hẹn ({dueReminder.time})</p>
+              <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{dueReminder.title}</h3>
+              {dueReminder.location && (
+                <p className="text-base text-gray-600 mt-1">Địa điểm: {dueReminder.location}</p>
+              )}
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={handleSnoozeReminder}
+                className="py-4 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-lg"
+              >
+                Nhắc lại 5 phút
+              </button>
+              <button
+                onClick={() => {
+                  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                  setDueReminder(null);
+                }}
+                className="py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg shadow"
+              >
+                Đã rõ
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { KNOWLEDGE_BASE } from './knowledgeBase.js';
+import { searchVectorStore } from './vectorStore.js';
 
 export function normalizeVi(str = '') {
   return String(str)
@@ -81,4 +82,18 @@ export function retrieveKnowledge(query, topK = 3) {
 
 export function getAllDocuments() {
   return KNOWLEDGE_BASE;
+}
+
+/**
+ * Combined RAG retrieval: merges curated authoritative snippets + uploaded PDF/DOCX/TXT vector chunks.
+ */
+export async function retrieveAllKnowledge(query, topK = 2) {
+  const [curated, uploaded] = await Promise.all([
+    Promise.resolve(retrieveKnowledge(query, topK)),
+    searchVectorStore(query, topK).catch(() => []),
+  ]);
+
+  return [...uploaded, ...curated]
+    .sort((a, b) => (b.score || 0) - (a.score || 0))
+    .slice(0, topK);
 }

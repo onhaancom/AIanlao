@@ -24,7 +24,7 @@ router.get('/', requireAuth, (req, res) => {
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
   const extractedHealthNotes = db.journalEntries
-    .filter((j) => j.elderlyId === elderly.id && (j.source === 'ai_chat_extracted' || j.source === 'elderly_journal'))
+    .filter((j) => j.elderlyId === elderly.id && (j.source === 'ai_chat_extracted' || j.source === 'elderly_journal' || !j.source))
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     .slice(0, 30);
 

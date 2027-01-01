@@ -9,6 +9,10 @@ import {
   ThumbsUp,
   Save,
   SlidersHorizontal,
+  Upload,
+  FileText,
+  Trash2,
+  Search,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -20,7 +24,7 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { apiFetch } from '../../api/client.js';
+import { apiFetch, getToken } from '../../api/client.js';
 import { useToast } from '../../components/Toast.jsx';
 import { RiskBadge } from '../../components/RiskBadge.jsx';
 
@@ -34,6 +38,11 @@ export function AdminEvaluation() {
   const [redTeam, setRedTeam] = useState(null);
   const [running, setRunning] = useState(false);
   const [runningRedTeam, setRunningRedTeam] = useState(false);
+  const [uploadedDocs, setUploadedDocs] = useState([]);
+  const [uploadingDoc, setUploadingDoc] = useState(false);
+  const [docCategory, setDocCategory] = useState('Hành chính - An sinh');
+  const [ragQuery, setRagQuery] = useState('');
+  const [ragResults, setRagResults] = useState([]);
 
   const loadMetrics = useCallback(
     async (th) => {
@@ -51,6 +60,66 @@ export function AdminEvaluation() {
   useEffect(() => {
     loadMetrics(threshold);
   }, [loadMetrics, threshold]);
+
+  const loadUploadedDocs = useCallback(async () => {
+    try {
+      const res = await apiFetch('/api/rag/uploaded-documents');
+      setUploadedDocs(res.documents || []);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    loadUploadedDocs();
+  }, [loadUploadedDocs]);
+
+  const handleUploadRagFile = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    setUploadingDoc(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('category', docCategory);
+      const token = getToken();
+      const res = await fetch('/api/rag/upload', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: formData,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Tải lên thất bại');
+      showToast(`Đã nạp "${data.document.fileName}" (${data.document.chunkCount} chunks, ${data.document.embeddingProvider})!`, 'success', 5500);
+      loadUploadedDocs();
+    } catch (err) {
+      showToast(err.message, 'error');
+    } finally {
+      setUploadingDoc(false);
+    }
+  };
+
+  const handleDeleteUploadedDoc = async (doc) => {
+    try {
+      await apiFetch(`/api/rag/uploaded-documents/${doc.id}`, { method: 'DELETE' });
+      showToast(`Đã xóa tài liệu "${doc.fileName}".`, 'info');
+      loadUploadedDocs();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleSearchRag = async (e) => {
+    e.preventDefault();
+    if (!ragQuery.trim()) return;
+    try {
+      const res = await apiFetch(`/api/rag/search?q=${encodeURIComponent(ragQuery.trim())}&limit=4`);
+      setRagResults(res.hits || []);
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
 
   const runBenchmark = async () => {
     setRunning(true);
@@ -314,6 +383,99 @@ export function AdminEvaluation() {
           </table>
         </div>
       )}
+
+      {/* Real Document RAG Upload (PDF / DOCX / TXT -> Chunking + Embedding Vector) */}
+      <div className="bg-white rounded-3xl p-6 border border-sage-100 shadow-sm space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h3 className="text-lg font-extrabold text-gray-900 flex items-center gap-2">
+              <FileText className="w-5 h-5 text-sage-600" /> Kho tài liệu RAG thật (PDF / Word / TXT)
+            </h3>
+            <p className="text-xs text-gray-600 mt-1">
+              Tải tài liệu thật lên để hệ thống tự <strong>tách đoạn (chunking)</strong>, <strong>tạo vector nhúng (Gemini Embedding / local fallback)</strong> và lưu chỉ mục phục vụ hỏi đáp AI.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={docCategory}
+              onChange={(e) => setDocCategory(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-sage-50 border border-sage-200 text-xs font-bold text-sage-900"
+            >
+              <option value="Hành chính - An sinh">Hành chính - An sinh</option>
+              <option value="Dự phòng & Bệnh mạn tính">Dự phòng & Bệnh mạn tính</option>
+              <option value="Phòng chống lừa đảo">Phòng chống lừa đảo</option>
+              <option value="Tài liệu gia đình">Tài liệu gia đình</option>
+            </select>
+            <label className="px-4 py-2 rounded-xl bg-sage-600 hover:bg-sage-700 text-white text-xs font-extrabold cursor-pointer flex items-center gap-1.5 shadow">
+              <Upload className="w-4 h-4" />
+              {uploadingDoc ? 'Đang nạp...' : 'Tải PDF / Word / TXT'}
+              <input
+                type="file"
+                accept=".pdf,.docx,.txt,.md"
+                className="hidden"
+                disabled={uploadingDoc}
+                onChange={handleUploadRagFile}
+              />
+            </label>
+          </div>
+        </div>
+
+        {/* Uploaded Documents List */}
+        {uploadedDocs.length === 0 ? (
+          <p className="text-xs text-gray-500 bg-cream p-4 rounded-2xl border border-sage-100 text-center">
+            Chưa có tài liệu nào được tải lên. Hãy chọn file `.pdf`, `.docx`, `.txt` hoặc `.md` để tạo chỉ mục vector.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {uploadedDocs.map((d) => (
+              <div key={d.id} className="p-3.5 rounded-2xl bg-cream border border-sage-100 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-gray-900 truncate">{d.fileName}</p>
+                  <p className="text-[11px] text-gray-600">
+                    {d.chunkCount} chunks • {d.charCount} ký tự • {d.embeddingProvider === 'gemini_embedding' ? 'Gemini Embedding' : 'Local Vector'}
+                  </p>
+                </div>
+                <button
+                  onClick={() => handleDeleteUploadedDoc(d)}
+                  className="p-2 rounded-xl text-red-600 hover:bg-red-50 shrink-0"
+                  title="Xóa tài liệu"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Quick Vector Search Tester */}
+        <form onSubmit={handleSearchRag} className="flex gap-2 pt-2 border-t border-gray-100">
+          <input
+            value={ragQuery}
+            onChange={(e) => setRagQuery(e.target.value)}
+            placeholder="Thử tìm kiếm vector trong kho tài liệu..."
+            className="flex-1 px-3.5 py-2 rounded-xl border border-gray-300 bg-white text-sm"
+          />
+          <button
+            type="submit"
+            className="px-4 py-2 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold flex items-center gap-1.5"
+          >
+            <Search className="w-3.5 h-3.5" /> Tìm thử
+          </button>
+        </form>
+        {ragResults.length > 0 && (
+          <div className="space-y-2">
+            {ragResults.map((hit) => (
+              <div key={hit.id} className="p-3 rounded-xl bg-sage-50 border border-sage-200 text-xs">
+                <div className="flex justify-between gap-2 font-bold text-sage-900 mb-1">
+                  <span>{hit.title}</span>
+                  <span>{hit.sourceType === 'uploaded_document' ? `Vector sim: ${hit.similarity}` : `Điểm: ${hit.score}`}</span>
+                </div>
+                <p className="text-gray-700 line-clamp-2">{hit.excerpt}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Benchmark Results Table */}
       {benchmark && (
