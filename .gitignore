@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnp/
+.pnp.js
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.keystore
+*.jks
+
+# Build outputs (frontend & backend)
+dist/
+build/
+out/
+coverage/
+*.tsbuildinfo
+
+# Capacitor / Android
+android/.gradle/
+android/local.properties
+android/captures/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+*.apk
+*.aab
+
+# Logs & temp
+logs/
+*.log
+tmp/
+temp/
+.cache/
+.parcel-cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
