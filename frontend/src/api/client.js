@@ -3,6 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 const TOKEN_KEY = 'anlao_token';
 const OFFLINE_QUEUE_KEY = 'anlao_offline_queue';
 
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.PROD ? 'https://aianlao-1.onrender.com' : '')
+).replace(/\/+$/, '');
+
+export function apiUrl(path) {
+  if (!path) return API_BASE_URL;
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE_URL}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY);
 }
@@ -79,7 +90,7 @@ export async function apiFetch(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...options,
     headers,
     body: options.body && typeof options.body !== 'string' ? JSON.stringify(options.body) : options.body,
@@ -104,7 +115,7 @@ export function useRealtimeStream(onEvent) {
     const token = getToken();
     if (!token) return;
 
-    const es = new EventSource(`/api/stream?token=${encodeURIComponent(token)}`);
+    const es = new EventSource(apiUrl(`/api/stream?token=${encodeURIComponent(token)}`));
     const events = [
       'connected',
       'alert:created',

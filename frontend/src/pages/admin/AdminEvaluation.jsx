@@ -24,7 +24,7 @@ import {
   Tooltip,
   Legend,
 } from 'recharts';
-import { apiFetch, getToken } from '../../api/client.js';
+import { apiFetch, apiUrl, getToken } from '../../api/client.js';
 import { useToast } from '../../components/Toast.jsx';
 import { RiskBadge } from '../../components/RiskBadge.jsx';
 
@@ -84,7 +84,7 @@ export function AdminEvaluation() {
       formData.append('file', file);
       formData.append('category', docCategory);
       const token = getToken();
-      const res = await fetch('/api/rag/upload', {
+      const res = await fetch(apiUrl('/api/rag/upload'), {
         method: 'POST',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         body: formData,
