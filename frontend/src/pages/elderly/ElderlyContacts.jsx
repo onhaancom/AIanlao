@@ -6,7 +6,7 @@ import { useToast } from '../../components/Toast.jsx';
 export function ElderlyContacts() {
   const [contacts, setContacts] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({ name: '', relation: 'Người thân', phone: '0815942244', isEmergency: false });
+  const [form, setForm] = useState({ name: '', relation: 'Người thân', phone: '', isEmergency: false });
   const [saving, setSaving] = useState(false);
   const [zaloPhone, setZaloPhone] = useState(() => localStorage.getItem('anlao_zalo_family_phone') || '');
   const { showToast } = useToast();
