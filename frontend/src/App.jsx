@@ -30,7 +30,9 @@ function HomeRedirect() {
   const { user, loading } = useAuth();
   if (loading) return null;
   if (!user) return <Navigate to="/login" replace />;
-  return <Navigate to={user.role === 'elderly' ? '/elderly' : '/admin'} replace />;
+  if (user.role === 'elderly') return <Navigate to="/elderly" replace />;
+  if (user.role === 'medical_staff') return <Navigate to="/admin/medical-summary" replace />;
+  return <Navigate to="/admin" replace />;
 }
 
 export default function App() {
@@ -59,7 +61,7 @@ export default function App() {
         <Route path="more" element={<ElderlyHub />} />
       </Route>
 
-      {/* Caregiver / Admin & Medical Staff Portal */}
+      {/* Caregiver / Family & Medical Staff Portal */}
       <Route
         path="/admin"
         element={
@@ -70,12 +72,12 @@ export default function App() {
       >
         <Route index element={<AdminDashboard />} />
         <Route path="alerts" element={<AdminAlerts />} />
-        <Route path="accounts" element={<AdminAccounts />} />
-        <Route path="care-plan" element={<AdminCarePlan />} />
-        <Route path="family-notes" element={<AdminFamilyNotes />} />
+        <Route path="accounts" element={<ProtectedRoute roles={['caregiver']}><AdminAccounts /></ProtectedRoute>} />
+        <Route path="care-plan" element={<ProtectedRoute roles={['caregiver']}><AdminCarePlan /></ProtectedRoute>} />
+        <Route path="family-notes" element={<ProtectedRoute roles={['caregiver']}><AdminFamilyNotes /></ProtectedRoute>} />
         <Route path="medical-summary" element={<AdminMedicalSummary />} />
-        <Route path="insights" element={<AdminInsights />} />
-        <Route path="evaluation" element={<AdminEvaluation />} />
+        <Route path="insights" element={<ProtectedRoute roles={['caregiver']}><AdminInsights /></ProtectedRoute>} />
+        <Route path="evaluation" element={<ProtectedRoute roles={['caregiver']}><AdminEvaluation /></ProtectedRoute>} />
         <Route path="privacy" element={<AdminPrivacy />} />
       </Route>
 

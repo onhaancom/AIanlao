@@ -62,8 +62,14 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       if (caregiverMode === 'login') {
-        await loginCaregiver(email, password);
-        showToast('Đăng nhập Cổng Người thân thành công!', 'success');
+        const loggedUser = await loginCaregiver(email, password);
+        showToast(
+          loggedUser?.role === 'medical_staff'
+            ? 'Đăng nhập Cổng Bác sĩ / Y tế thành công!'
+            : 'Đăng nhập Cổng Người thân thành công!',
+          'success'
+        );
+        navigate(loggedUser?.role === 'medical_staff' ? '/admin/medical-summary' : '/admin');
       } else {
         await registerCaregiver({
           fullName,
@@ -73,8 +79,8 @@ export function LoginPage() {
           relationshipLabel,
         });
         showToast('Tạo tài khoản Người thân thành công! Hãy tạo hồ sơ cho người cao tuổi nhé.', 'success');
+        navigate('/admin');
       }
-      navigate('/admin');
     } catch (err) {
       setError(err.message);
     } finally {

@@ -22,13 +22,13 @@ import { useToast } from './Toast.jsx';
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Tổng quan giám sát', icon: LayoutDashboard, end: true, roles: ['caregiver', 'medical_staff'] },
+  { to: '/admin/medical-summary', label: 'Hồ sơ trước khám', icon: FileText, roles: ['caregiver', 'medical_staff'] },
   { to: '/admin/alerts', label: 'Cảnh báo & Camera', icon: BellRing, badge: true, roles: ['caregiver', 'medical_staff'] },
   { to: '/admin/accounts', label: 'Tài khoản người cao tuổi', icon: Users, roles: ['caregiver'] },
   { to: '/admin/care-plan', label: 'Lịch thuốc & Lịch hẹn', icon: CalendarClock, roles: ['caregiver'] },
-  { to: '/admin/family-notes', label: 'Nhật ký & Lời dặn cho AI', icon: NotebookPen, roles: ['caregiver', 'medical_staff'] },
-  { to: '/admin/medical-summary', label: 'Hồ sơ trước khám', icon: FileText, roles: ['caregiver', 'medical_staff'] },
-  { to: '/admin/insights', label: 'Nhật ký & Ma trận rủi ro', icon: BrainCircuit, roles: ['caregiver', 'medical_staff'] },
-  { to: '/admin/evaluation', label: 'Kiểm thử & Đánh giá AI', icon: Gauge, roles: ['caregiver', 'medical_staff'] },
+  { to: '/admin/family-notes', label: 'Nhật ký & Lời dặn cho AI', icon: NotebookPen, roles: ['caregiver'] },
+  { to: '/admin/insights', label: 'Nhật ký & Ma trận rủi ro', icon: BrainCircuit, roles: ['caregiver'] },
+  { to: '/admin/evaluation', label: 'Kiểm thử & Đánh giá AI', icon: Gauge, roles: ['caregiver'] },
   { to: '/admin/privacy', label: 'Bảo mật & Đồng thuận', icon: Lock, roles: ['caregiver', 'medical_staff'] },
 ];
 

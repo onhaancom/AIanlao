@@ -19,6 +19,35 @@ router.get('/', requireAuth, (req, res) => {
   ensureCollections(db);
 
   const caregiver = db.users.find((u) => u.id === elderly.caregiverId);
+
+  // Strict privacy boundary: doctors do NOT receive family diary notes or personal caregiver details
+  if (req.user.role === 'medical_staff') {
+    const canSeeChatDerived = Boolean(elderly.consent?.shareChatWithDoctor);
+    const medicalJournalOnly = db.journalEntries
+      .filter((j) => {
+        if (j.elderlyId !== elderly.id) return false;
+        if (!canSeeChatDerived && (j.source === 'ai_chat_extracted' || j.derivedFromChat)) return false;
+        return true;
+      })
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .slice(0, 30);
+
+    return res.json({
+      restrictedForDoctor: true,
+      caregiver: caregiver
+        ? {
+            id: caregiver.id,
+            fullName: caregiver.fullName,
+            phone: caregiver.phone || '',
+            relationshipLabel: caregiver.relationshipLabel || 'Người thân liên hệ',
+          }
+        : null,
+      familyNotes: [],
+      extractedHealthNotes: medicalJournalOnly,
+      allJournal: medicalJournalOnly,
+    });
+  }
+
   const notes = db.familyNotes
     .filter((n) => n.elderlyId === elderly.id)
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
