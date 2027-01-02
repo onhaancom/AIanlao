@@ -37,6 +37,12 @@ function playReminderChime() {
 }
 
 const NOTIFIED_EVENTS_KEY = 'anlao_notified_events';
+const PROACTIVE_GREETINGS = [
+  'Bác ơi, hôm nay trời mát hay nắng ạ? Bác có khỏe không?',
+  'Bác ơi, hôm nay bác ăn món gì ngon thế? Kể cho con nghe với nhé!',
+  'Tối qua bác ngủ có ngon không ạ? Con hỏi thăm bác một chút nha.',
+  'Hôm nay bác có xem phim hay nghe nhạc gì vui không ạ?',
+];
 
 export function ElderlyLayout() {
   const { user, logout, refreshMe } = useAuth();
@@ -50,6 +56,7 @@ export function ElderlyLayout() {
   const [calendarEvents, setCalendarEvents] = useState([]);
   const [dueReminder, setDueReminder] = useState(null);
   const [distressVoiceOn, setDistressVoiceOn] = useState(true);
+  const [proactivePrompt, setProactivePrompt] = useState(null);
 
   const loadCalendar = () => {
     apiFetch('/api/calendar')
@@ -133,6 +140,35 @@ export function ElderlyLayout() {
 
   const isHome = location.pathname === '/elderly' || location.pathname === '/elderly/';
   const isEmergencyMode = user?.safetyStatus === 'critical';
+
+  // Automatic proactive check-in (popup + gentle chime + voice + browser notification)
+  useEffect(() => {
+    if (isEmergencyMode || dueReminder) return;
+    const timer = setTimeout(() => {
+      const text = PROACTIVE_GREETINGS[Math.floor(Math.random() * PROACTIVE_GREETINGS.length)];
+      setProactivePrompt(text);
+      playReminderChime();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification('An Lão AI hỏi thăm bác', { body: text });
+        } catch {
+          // ignore
+        }
+      }
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'vi-VN';
+          u.rate = 0.9;
+          window.speechSynthesis.speak(u);
+        } catch {
+          // ignore autoplay block
+        }
+      }
+    }, 45000); // 45s demo interval
+    return () => clearTimeout(timer);
+  }, [isEmergencyMode, dueReminder, location.pathname]);
 
   // Auto-broadcast repeating Vietnamese distress callout so nearby neighbors can hear and help!
   useEffect(() => {
@@ -316,6 +352,41 @@ export function ElderlyLayout() {
         emergencyContact={user?.emergencyContact}
         onTriggered={() => refreshMe()}
       />
+
+      {/* Automatic Proactive Friendly Check-in Popup */}
+      {proactivePrompt && !isEmergencyMode && !dueReminder && (
+        <div className="fixed bottom-5 left-5 right-5 sm:left-auto sm:right-5 sm:max-w-sm z-40 bg-white rounded-3xl p-5 border-2 border-sage-400 shadow-2xl space-y-3 no-print">
+          <div className="flex items-start gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+              <BellRing className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="text-xs font-extrabold uppercase text-sage-700">An Lão AI hỏi thăm bác</p>
+              <p className="text-base font-bold text-gray-900 mt-0.5 leading-snug">{proactivePrompt}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={() => {
+                setProactivePrompt(null);
+                navigate('/elderly/assistant');
+              }}
+              className="py-2.5 rounded-xl bg-sage-600 hover:bg-sage-700 text-white font-bold text-sm"
+            >
+              Trò chuyện ngay
+            </button>
+            <button
+              onClick={() => {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                setProactivePrompt(null);
+              }}
+              className="py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold text-sm"
+            >
+              Để sau
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Global Calendar Reminder Alarm Modal */}
       {dueReminder && (
