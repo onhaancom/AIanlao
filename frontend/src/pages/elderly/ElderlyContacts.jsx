@@ -1,14 +1,21 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { PhoneCall, UserPlus, Smartphone, Trash2, ShieldAlert } from 'lucide-react';
+import { MessageCircle, PhoneCall, ShieldAlert, Smartphone, Trash2, UserPlus } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '../../api/client.js';
 import { useToast } from '../../components/Toast.jsx';
 
 export function ElderlyContacts() {
   const [contacts, setContacts] = useState([]);
   const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({ name: '', relation: 'Người thân', phone: '', isEmergency: false });
+  const [form, setForm] = useState({ name: '', relation: 'Người thân', phone: '0815942244', isEmergency: false });
   const [saving, setSaving] = useState(false);
+  const [zaloPhone, setZaloPhone] = useState(() => localStorage.getItem('anlao_zalo_family_phone') || '');
   const { showToast } = useToast();
+
+  const handleZaloPhoneChange = (val) => {
+    const clean = val.replace(/[^\d+]/g, '');
+    setZaloPhone(clean);
+    localStorage.setItem('anlao_zalo_family_phone', clean);
+  };
 
   const contactsPickerSupported =
     typeof navigator !== 'undefined' && 'contacts' in navigator && 'select' in navigator.contacts;
@@ -107,6 +114,46 @@ export function ElderlyContacts() {
         </div>
       </div>
 
+      {/* Quick Zalo Link Card (blank phone field for user to fill in) */}
+      <div className="bg-blue-50 rounded-3xl p-6 border-2 border-blue-200 shadow-sm space-y-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+            <MessageCircle className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="text-xl font-extrabold text-blue-950">Gọi / Nhắn Zalo cho người thân</h3>
+            <p className="text-sm text-blue-800">Nhập số điện thoại Zalo của người thân (để trống để tự chỉnh).</p>
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <input
+            type="tel"
+            value={zaloPhone}
+            onChange={(e) => handleZaloPhoneChange(e.target.value)}
+            placeholder="Nhập SĐT Zalo người thân..."
+            className="flex-1 text-xl font-mono font-bold px-4 py-3.5 rounded-2xl border-2 border-blue-300 bg-white focus:outline-none focus:border-blue-600"
+          />
+          {zaloPhone.trim() ? (
+            <a
+              href={`https://zalo.me/${zaloPhone.replace(/[^\d]/g, '')}`}
+              target="_blank"
+              rel="noreferrer"
+              className="px-6 py-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-lg shadow flex items-center justify-center gap-2 shrink-0"
+            >
+              <MessageCircle className="w-5 h-5" /> Mở Zalo ngay
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={() => showToast('Bác hãy nhập số điện thoại Zalo người thân trước nhé!', 'warning')}
+              className="px-6 py-3.5 rounded-2xl bg-blue-300 text-blue-950 font-extrabold text-lg flex items-center justify-center gap-2 shrink-0"
+            >
+              <MessageCircle className="w-5 h-5" /> Mở Zalo ngay
+            </button>
+          )}
+        </div>
+      </div>
+
       {showAdd && (
         <form
           onSubmit={handleAddContact}
@@ -201,16 +248,28 @@ export function ElderlyContacts() {
               )}
             </div>
 
-            <a
-              href={`tel:${c.phone}`}
-              className={`w-full py-4 rounded-2xl font-extrabold text-xl shadow flex items-center justify-center gap-2.5 transition active:scale-95 ${
-                c.phone === '115'
-                  ? 'bg-red-600 hover:bg-red-700 text-white'
-                  : 'bg-emerald-600 hover:bg-emerald-700 text-white'
-              }`}
-            >
-              <PhoneCall className="w-6 h-6" /> GỌI NGAY ({c.phone})
-            </a>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <a
+                href={`tel:${c.phone}`}
+                className={`w-full py-4 rounded-2xl font-extrabold text-lg shadow flex items-center justify-center gap-2 transition active:scale-95 ${
+                  c.phone === '115'
+                    ? 'sm:col-span-2 bg-red-600 hover:bg-red-700 text-white'
+                    : 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                }`}
+              >
+                <PhoneCall className="w-5 h-5" /> GỌI ({c.phone})
+              </a>
+              {c.phone !== '115' && c.phone !== '19009068' && (
+                <a
+                  href={`https://zalo.me/${String(c.phone || '').replace(/[^\d]/g, '')}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-lg shadow flex items-center justify-center gap-2 transition active:scale-95"
+                >
+                  <MessageCircle className="w-5 h-5" /> Mở Zalo
+                </a>
+              )}
+            </div>
           </div>
         ))}
       </div>
