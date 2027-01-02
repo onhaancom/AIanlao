@@ -49,6 +49,7 @@ export function AdminLayout() {
   const [refreshTick, setRefreshTick] = useState(0);
   const [urgentSosAlert, setUrgentSosAlert] = useState(null);
   const [alarmMuted, setAlarmMuted] = useState(false);
+  const dismissedSosIdsRef = React.useRef(new Set());
 
   // Repeating emergency alarm beep while urgentSosAlert is active and not muted
   useEffect(() => {
@@ -91,15 +92,43 @@ export function AdminLayout() {
     }
     try {
       const data = await apiFetch(`/api/alerts?elderlyId=${activeElderlyId}&status=open`);
-      setOpenAlertCount(data.openCount || 0);
+      const openList = data.alerts || [];
+      setOpenAlertCount(data.openCount ?? openList.length);
+
+      // Polling fallback for Render / GitHub Pages where SSE may drop or buffer:
+      const urgent = openList.find(
+        (a) =>
+          (a.riskLevel === 'critical' ||
+            a.priority === 'HIGHEST' ||
+            a.source === 'sos' ||
+            a.source === 'wearable_sos') &&
+          !dismissedSosIdsRef.current.has(a.id)
+      );
+      if (urgent) {
+        setUrgentSosAlert((prev) => {
+          if (prev?.id === urgent.id) return prev;
+          setAlarmMuted(false);
+          return {
+            ...urgent,
+            elderlyName: activeElderly?.fullName || 'Người cao tuổi',
+          };
+        });
+      }
     } catch {
       // ignore
     }
-  }, [activeElderlyId]);
+  }, [activeElderlyId, activeElderly?.fullName]);
 
   useEffect(() => {
     loadAlertCount();
   }, [loadAlertCount, refreshTick]);
+
+  // Keep polling every 4s so urgent SOS alerts ALWAYS trigger even if SSE drops on Render
+  useEffect(() => {
+    if (!activeElderlyId) return;
+    const poll = setInterval(loadAlertCount, 4000);
+    return () => clearInterval(poll);
+  }, [activeElderlyId, loadAlertCount]);
 
   const sseConnected = useRealtimeStream((eventName, payload) => {
     if (eventName === 'alert:created') {
@@ -133,6 +162,7 @@ export function AdminLayout() {
 
   const handleAcknowledgeSos = async () => {
     const a = urgentSosAlert;
+    if (a?.id) dismissedSosIdsRef.current.add(a.id);
     setUrgentSosAlert(null);
     setAlarmMuted(true);
     if (!a?.id) return;

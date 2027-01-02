@@ -385,6 +385,40 @@
   ],
   "alerts": [
     {
+      "id": "alt_c8b167ba9b2b",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Camera cảm biến: Nghi té ngã tại Phòng tắm",
+      "description": "Phát hiện chuyển động đột ngột giống té ngã tại Phòng tắm và chưa có phản hồi giọng nói trong 30 giây.",
+      "domain": "Chăm sóc tại nhà",
+      "riskLevel": "critical",
+      "source": "camera_sensor",
+      "crossCheckRequired": true,
+      "crossCheckStatus": "waiting_voice_or_inactivity",
+      "escalationLevel": 1,
+      "status": "acknowledged",
+      "humanInTheLoopRequired": true,
+      "structuredJson": {
+        "intent": "camera_fall_detected",
+        "domain": "Chăm sóc tại nhà",
+        "risk_level": "critical",
+        "confidence": 0.94,
+        "action_required": "escalate_caregiver_and_emergency",
+        "source_citation": "Module Camera/Cảm biến mô phỏng An Lão AI (không lưu hình ảnh nhạy cảm)",
+        "human_in_the_loop_required": true,
+        "safety_disclaimer": "Tín hiệu mô phỏng bảo đảm quyền riêng tư (xử lý khung xương/trạng thái). Cần người thân xác nhận thực tế.",
+        "spoken_reply_vi": "Dạ bác ơi! Con thấy có tiếng động mạnh ở Phòng tắm. Bác có ổn không ạ? Con đang báo ngay cho Anh Minh (Con trai) nhé!",
+        "sensor_meta": {
+          "room": "Phòng tắm",
+          "eventType": "fall",
+          "privacyMode": "skeleton_only_no_video_stored"
+        }
+      },
+      "createdAt": "2027-01-02T15:44:09.803Z",
+      "handledBy": "Nguyễn Hoàng Minh",
+      "handledNote": "Người thân đã nhận cảnh báo SOS khẩn cấp và đang gọi lại.",
+      "handledAt": "2027-01-02T15:44:13.228Z"
+    },
+    {
       "id": "alt_81d378775b4f",
       "elderlyId": "el_nguyenvana_001",
       "title": "Camera cảm biến: Nghi té ngã tại Phòng tắm",
@@ -395,7 +429,7 @@
       "crossCheckRequired": true,
       "crossCheckStatus": "waiting_voice_or_inactivity",
       "escalationLevel": 1,
-      "status": "open",
+      "status": "acknowledged",
       "humanInTheLoopRequired": true,
       "structuredJson": {
         "intent": "camera_fall_detected",
@@ -414,9 +448,9 @@
         }
       },
       "createdAt": "2027-01-02T14:47:00.377Z",
-      "handledBy": null,
-      "handledNote": null,
-      "handledAt": null
+      "handledBy": "Nguyễn Hoàng Minh",
+      "handledNote": "Người thân đã nhận cảnh báo SOS khẩn cấp và đang gọi lại.",
+      "handledAt": "2027-01-02T15:44:00.539Z"
     },
     {
       "id": "alt_8b5118d38e22",
@@ -932,7 +966,7 @@
       "bypassDigest": true,
       "escalationLevel": 1,
       "crossCheckVerified": true,
-      "status": "open",
+      "status": "acknowledged",
       "humanInTheLoopRequired": true,
       "structuredJson": {
         "intent": "emergency_sos_button",
@@ -947,9 +981,9 @@
         "location": "42 Nguyễn Tất Thành, P. Tân Lợi, Buôn Ma Thuột, Đắk Lắk"
       },
       "createdAt": "2026-12-26T15:14:23.432Z",
-      "handledBy": null,
-      "handledNote": null,
-      "handledAt": null
+      "handledBy": "Nguyễn Hoàng Minh",
+      "handledNote": "Người thân đã nhận cảnh báo SOS khẩn cấp và đang gọi lại.",
+      "handledAt": "2027-01-02T15:44:03.021Z"
     },
     {
       "id": "alt_03fe1f9496e6",
@@ -1092,7 +1126,7 @@
       "domain": "Chăm sóc tại nhà",
       "riskLevel": "critical",
       "source": "camera_sensor",
-      "status": "open",
+      "status": "acknowledged",
       "humanInTheLoopRequired": true,
       "structuredJson": {
         "intent": "camera_fall_detected",
@@ -1111,9 +1145,9 @@
         }
       },
       "createdAt": "2026-12-26T14:56:12.832Z",
-      "handledBy": null,
-      "handledNote": null,
-      "handledAt": null
+      "handledBy": "Nguyễn Hoàng Minh",
+      "handledNote": "Người thân đã nhận cảnh báo SOS khẩn cấp và đang gọi lại.",
+      "handledAt": "2027-01-02T15:44:03.641Z"
     },
     {
       "id": "alt_396131f2d554",
@@ -1123,7 +1157,7 @@
       "domain": "Chăm sóc tại nhà",
       "riskLevel": "critical",
       "source": "sos",
-      "status": "open",
+      "status": "acknowledged",
       "humanInTheLoopRequired": true,
       "structuredJson": {
         "intent": "emergency_sos_button",
@@ -1138,9 +1172,9 @@
         "location": "42 Nguyễn Tất Thành, P. Tân Lợi, Buôn Ma Thuột, Đắk Lắk"
       },
       "createdAt": "2026-12-26T14:44:03.887Z",
-      "handledBy": null,
-      "handledNote": null,
-      "handledAt": null
+      "handledBy": "Nguyễn Hoàng Minh",
+      "handledNote": "Người thân đã nhận cảnh báo SOS khẩn cấp và đang gọi lại.",
+      "handledAt": "2027-01-02T15:44:04.342Z"
     },
     {
       "id": "alt_seed_1",
