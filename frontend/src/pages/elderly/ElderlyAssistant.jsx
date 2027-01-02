@@ -28,9 +28,16 @@ const ragHitsOrEmpty = (hits) => (Array.isArray(hits) ? hits : []);
 
 const SUGGESTIONS = [
   'Bác vừa uống thuốc tiểu đường trưa rồi',
-  'Đặt lịch ngày mai lúc 8 giờ 30 tái khám tim mạch tại Bệnh viện Đa khoa',
-  'Hôm nay tôi có lịch đi đâu không?',
-  'Cho tôi hỏi đi khám BHYT đúng tuyến cần mang giấy tờ gì?',
+  'Đặt lịch ngày mai lúc 8 giờ 30 tái khám tim mạch',
+  'Thời tiết hôm nay thế nào, nói chuyện vui với bác nhé',
+  'Cho bác hỏi đi khám BHYT đúng tuyến cần mang giấy tờ gì?',
+];
+
+const PROACTIVE_TOPICS = [
+  'Chào bác! Hôm nay trời mát hay nắng ạ? Bác đã ra ngoài hít thở không khí chưa?',
+  'Bác ơi, hôm nay bác ăn món gì ngon thế? Kể cho con nghe với nhé!',
+  'Bác ơi, tối qua bác ngủ có ngon không? Sáng nay bác có thấy khỏe khoắn hơn chưa ạ?',
+  'Hôm nay bác có xem bộ phim hay nghe bản nhạc nào thích không? Bác kể con nghe đi!',
 ];
 
 export function ElderlyAssistant() {
@@ -234,6 +241,21 @@ export function ElderlyAssistant() {
     }
   };
 
+  const handleStartSmallTalk = () => {
+    const starter = PROACTIVE_TOPICS[Math.floor(Math.random() * PROACTIVE_TOPICS.length)];
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `proactive_${Date.now()}`,
+        role: 'ai',
+        text: starter,
+        meta: { risk_level: 'low' },
+        ragHits: [],
+      },
+    ]);
+    speak(starter);
+  };
+
   const handleMicToggle = () => {
     if (isListening) stopListening();
     else {
@@ -336,6 +358,13 @@ export function ElderlyAssistant() {
             </form>
 
             <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleStartSmallTalk}
+                className="text-left text-sm font-extrabold px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition"
+              >
+                AI bắt chuyện với bác
+              </button>
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}

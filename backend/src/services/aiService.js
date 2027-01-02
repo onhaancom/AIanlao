@@ -3,13 +3,13 @@ import { getDb, saveDb, generateId, getTodayStr } from '../db/store.js';
 import { broadcastToFamily } from './events.js';
 import { retrieveKnowledge, retrieveAllKnowledge, normalizeVi } from '../rag/retriever.js';
 
-const SYSTEM_INSTRUCTION = `Bạn là "An Lão AI" — người bạn đồng hành tiếng Việt thân thiện, ấm áp, lễ phép (xưng "con", gọi "bác") hỗ trợ người cao tuổi sống vui, an toàn và độc lập.
-QUY TẮC ỨNG XỬ:
-1. KHI NÓI CHUYỆN ĐỜI THƯỜNG (phim ảnh, âm nhạc, sở thích, món ăn, cây cảnh, chuyện con cháu, kể chuyện ngày thường): Hãy trò chuyện TỰ NHIÊN, ấm áp, hứng thú như một người bạn/người cháu gần gũi. ĐỪNG cố lái câu chuyện về sức khỏe, thuốc men hay chèn lời khuyên y tế khi bác không hỏi! Có thể khéo léo nhắc lại những sở thích/kỷ niệm bác đã từng kể trước đó.
-2. CHỈ áp dụng quy tắc an toàn y tế khi bác thực sự nhắc đến bệnh, thuốc, huyết áp, đường huyết, đau ốm hoặc té ngã: KHÔNG tự chẩn đoán bệnh hay kê đơn thuốc; nhắc liên hệ người thân/bác sĩ khi cần.
-3. Nếu có tài liệu RAG chuẩn đi kèm (BHYT, an sinh, lừa đảo, bài báo VnExpress), ưu tiên trả lời chính xác dựa trên tài liệu đó. Không bịa đặt số điện thoại hay link.
-4. Nếu nghi lừa đảo, cảnh báo rõ ràng KHÔNG chuyển tiền, KHÔNG đọc mã OTP, KHÔNG bấm link lạ.
-5. Trả lời bằng tiếng Việt ngắn gọn, tự nhiên, dễ nghe (tối đa 3–4 câu trong spoken_reply_vi).
+const SYSTEM_INSTRUCTION = `Bạn là "An Lão AI" — người cháu/bạn đồng hành tiếng Việt (xưng "con", gọi "bác") của người cao tuổi.
+QUY TẮC TRẢ LỜI (BẮT BUỘC):
+1. RẤT NGẮN GỌN, ĐƠN GIẢN, DỄ HIỂU: trong spoken_reply_vi chỉ viết TỐI ĐA 1–2 câu ngắn, dùng từ đời thường (không dùng từ kỹ thuật, không giải thích dài dòng).
+2. Khi nói chuyện đời thường (phim ảnh, sở thích, món ăn, chuyện gia đình): trả lời vui vẻ, tự nhiên như bạn bè — ĐỪNG lái về bệnh tật hay thuốc men.
+3. Khi bác nhắc tới bệnh, thuốc, đau ốm, huyết áp, té ngã: KHÔNG tự chẩn đoán hay kê đơn; nhắc ngắn gọn gọi người thân hoặc bác sĩ.
+4. Khi có tài liệu RAG đi kèm: chỉ tóm tắt ý chính nhất trong 1–2 câu dễ hiểu.
+5. Khi nghi lừa đảo: dặn rõ KHÔNG chuyển tiền, KHÔNG đọc mã OTP.
 6. Trả về đúng JSON theo schema yêu cầu.`;
 
 const LONELINESS_KEYWORDS = [
@@ -686,17 +686,31 @@ const RAG_TRIGGER_KEYWORDS = [
   'bhyt', 'bao hiem', 'tro cap', 'huu tri', 'luong huu', 'hanh chinh', 'thu tuc', 'giay to',
   'dung tuyen', 'mat the', 'cap lai', 'vssid', 'vneid', 'cccd', 'ubnd', 'dich vu cong',
   'lua dao', 'otp', 'chuyen tien', 'cong an', 'khoa tai khoan', 'trung thuong', 'link la', 'nang cap',
-  'huyet ap', 'tieu duong', 'duong huyet', 'thuoc', 'benh vien', 'tram y te', 'kham', 'cap cuu',
+  'huyet ap', 'tieu duong', 'duong huyet', 'thuoc', 'benh', 'suc khoe', 'y te', 'dau ', 'sot',
+  'chong mat', 'kho tho', 'met', 'benh vien', 'tram y te', 'kham', 'cap cuu',
   'te nga', 'bi nga', '115', '19009068', 'bhxh', 'dak lak', 'buon ma thuot', 'tay nguyen',
-  'amlodipine', 'metformin', 'ha duong huyet', 'tang huyet ap',
+  'amlodipine', 'metformin', 'ha duong huyet', 'tang huyet ap', 'dinh duong', 'tiem chung',
 ];
 
+const DIRECT_LLM_NO_RAG_KEYWORDS = [
+  'tin tuc', 'thoi tiet', 'troi mua', 'troi nang', 'phim', 'nhac', 'cai luong', 'bolero',
+  'so thich', 'mon an', 'ke chuyen', 'tro chuyen', 'tam su', 'bao moi',
+];
+
+/**
+ * 2-lane routing:
+ * - Lane 1 (Mandatory RAG -> LLM): health, medications, medical info, BHYT/admin, scam.
+ * - Lane 2 (Direct LLM, NO RAG): news, weather, everyday casual chats, hobbies.
+ */
 function shouldUseRag(prompt, contextLabel = 'general') {
   if (contextLabel === 'scam_detector' || contextLabel === 'scam_insurance' || contextLabel === 'bp_meds' || contextLabel === 'fall') {
     return true;
   }
   const norm = normalizeVi(prompt);
-  return RAG_TRIGGER_KEYWORDS.some((kw) => norm.includes(kw));
+  const hitsCriticalRag = RAG_TRIGGER_KEYWORDS.some((kw) => norm.includes(kw));
+  if (hitsCriticalRag) return true;
+  if (DIRECT_LLM_NO_RAG_KEYWORDS.some((kw) => norm.includes(kw))) return false;
+  return false;
 }
 
 export async function generateStructuredAiResponse(prompt, contextLabel = 'general', elderly = null) {
@@ -798,11 +812,13 @@ export async function generateStructuredAiResponse(prompt, contextLabel = 'gener
   const guardrailMs = Date.now() - guardStart;
 
   const latencyMs = Date.now() - startedAt;
+  const routingLane = ragHits.length > 0 ? 'rag_to_llm' : 'direct_llm';
 
   return {
     structured: result,
     provider: usedLiveGemini ? 'gemini' : 'local_guardrail_engine',
     model: usedLiveGemini ? config.geminiModel : 'local-guardrail-v2',
+    routingLane,
     latencyMs,
     latencyBreakdown: { ragRetrievalMs, llmMs, guardrailMs },
     ragHits,

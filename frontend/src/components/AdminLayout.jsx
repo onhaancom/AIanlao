@@ -47,6 +47,42 @@ export function AdminLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [openAlertCount, setOpenAlertCount] = useState(0);
   const [refreshTick, setRefreshTick] = useState(0);
+  const [urgentSosAlert, setUrgentSosAlert] = useState(null);
+  const [alarmMuted, setAlarmMuted] = useState(false);
+
+  // Repeating emergency alarm beep while urgentSosAlert is active and not muted
+  useEffect(() => {
+    if (!urgentSosAlert || alarmMuted) return;
+    let ctx = null;
+    const beep = () => {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        ctx = ctx || new AudioCtx();
+        if (ctx.state === 'suspended') ctx.resume?.().catch(() => {});
+        [880, 660, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.2);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.2 + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.2);
+          osc.stop(ctx.currentTime + i * 0.2 + 0.19);
+        });
+      } catch {
+        // browser may block autoplay before first click
+      }
+    };
+    beep();
+    const interval = setInterval(beep, 2200);
+    return () => {
+      clearInterval(interval);
+      if (ctx) ctx.close?.().catch(() => {});
+    };
+  }, [urgentSosAlert, alarmMuted]);
 
   const loadAlertCount = useCallback(async () => {
     if (!activeElderlyId) {
@@ -67,19 +103,50 @@ export function AdminLayout() {
 
   const sseConnected = useRealtimeStream((eventName, payload) => {
     if (eventName === 'alert:created') {
-      const urgent = payload?.urgent || payload?.alert?.riskLevel === 'critical';
+      const alert = payload?.alert;
+      const urgent =
+        payload?.urgent ||
+        alert?.riskLevel === 'critical' ||
+        alert?.priority === 'HIGHEST' ||
+        alert?.source === 'sos' ||
+        alert?.source === 'wearable_sos';
+      if (urgent && alert) {
+        setAlarmMuted(false);
+        setUrgentSosAlert({
+          ...alert,
+          elderlyName: payload?.elderlyName || activeElderly?.fullName || 'Người cao tuổi',
+        });
+      }
       showToast(
-        `${urgent ? 'KHẨN CẤP: ' : 'Cảnh báo mới: '}${payload?.alert?.title || 'Có sự kiện cần kiểm tra'}`,
+        `${urgent ? 'KHẨN CẤP SOS: ' : 'Cảnh báo mới: '}${alert?.title || 'Có sự kiện cần kiểm tra'}`,
         urgent ? 'danger' : 'warning',
-        urgent ? 7000 : 4500
+        urgent ? 8000 : 4500
       );
     } else if (eventName === 'accounts:updated') {
       refreshAccounts();
     } else if (eventName === 'safety:updated' && payload?.alert?.source === 'check_in') {
+      setUrgentSosAlert(null);
       showToast(`${payload.safetyMessage || 'Người cao tuổi đã check-in an toàn'}`, 'success');
     }
     setRefreshTick((t) => t + 1);
   });
+
+  const handleAcknowledgeSos = async () => {
+    const a = urgentSosAlert;
+    setUrgentSosAlert(null);
+    setAlarmMuted(true);
+    if (!a?.id) return;
+    try {
+      await apiFetch(`/api/alerts/${a.id}/handle`, {
+        method: 'PATCH',
+        body: { status: 'acknowledged', note: 'Người thân đã nhận cảnh báo SOS khẩn cấp và đang gọi lại.' },
+      });
+      setRefreshTick((t) => t + 1);
+      navigate('/admin/alerts');
+    } catch {
+      // ignore
+    }
+  };
 
   const handleLogout = () => {
     logout();
@@ -237,6 +304,52 @@ export function AdminLayout() {
           />
         </main>
       </div>
+
+      {/* FULL-SCREEN URGENT SOS ALARM OVERLAY FOR CAREGIVER */}
+      {urgentSosAlert && (
+        <div className="fixed inset-0 z-[100] bg-red-900/85 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+          <div className="bg-white rounded-3xl max-w-xl w-full p-7 sm:p-8 border-8 border-red-600 shadow-2xl text-center space-y-5 animate-pulse">
+            <div className="w-24 h-24 rounded-full bg-red-600 text-white mx-auto flex items-center justify-center shadow-xl">
+              <BellRing className="w-12 h-12" />
+            </div>
+            <div>
+              <p className="text-sm font-extrabold uppercase tracking-wider text-red-600">
+                CẢNH BÁO SOS KHẨN CẤP — ƯU TIÊN CAO NHẤT
+              </p>
+              <h2 className="text-3xl font-extrabold text-gray-900 mt-1">
+                {urgentSosAlert.elderlyName}
+              </h2>
+              <p className="text-lg font-bold text-red-700 mt-2">{urgentSosAlert.title}</p>
+              <p className="text-sm text-gray-700 mt-1">{urgentSosAlert.description}</p>
+              <p className="text-xs text-gray-500 mt-2">
+                Thời gian: {new Date(urgentSosAlert.createdAt || Date.now()).toLocaleTimeString('vi-VN')}
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              {activeElderly?.phone && (
+                <a
+                  href={`tel:${activeElderly.phone}`}
+                  className="py-4 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-lg shadow-lg"
+                >
+                  Gọi ngay ({activeElderly.phone})
+                </a>
+              )}
+              <button
+                onClick={handleAcknowledgeSos}
+                className="py-4 px-5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-lg shadow-lg"
+              >
+                Đã nhận tin & Xử lý
+              </button>
+            </div>
+            <button
+              onClick={() => setAlarmMuted((m) => !m)}
+              className="text-sm font-bold text-gray-600 hover:text-gray-900 underline"
+            >
+              {alarmMuted ? 'Bật lại còi báo động' : 'Tắt tiếng còi báo động'}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

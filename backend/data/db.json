@@ -37,9 +37,9 @@
         "secondaryName": "Trạm Y tế P. Tân Lợi",
         "secondaryPhone": "02623855115"
       },
-      "safetyStatus": "stable",
-      "safetyMessage": "Bác ổn (Đã báo an toàn)",
-      "lastCheckInAt": "2027-01-01T16:31:23.112Z",
+      "safetyStatus": "critical",
+      "safetyMessage": "CẢNH BÁO TÉ NGÃ (Phòng tắm)!",
+      "lastCheckInAt": "2027-01-02T14:24:13.537Z",
       "cameraSensorEnabled": true,
       "isActive": true,
       "createdAt": "2026-11-25T02:10:00.000Z"
@@ -108,7 +108,8 @@
         "2026-12-25": true,
         "2026-12-27": true,
         "2026-12-28": true,
-        "2027-01-01": true
+        "2027-01-01": true,
+        "2027-01-02": true
       },
       "logMeta": {
         "2026-12-27": {
@@ -124,6 +125,10 @@
           "updatedAt": "2027-01-01T16:34:21.356Z",
           "idempotencyKey": null,
           "syncedFromOffline": false
+        },
+        "2027-01-02": {
+          "updatedAt": "2027-01-02T14:29:47.251Z",
+          "source": "voice_command"
         }
       }
     },
@@ -363,9 +368,146 @@
       "notes": "Đặt bằng giọng nói: \"5 giây nữa đứng dậy\"",
       "createdBy": "el_nguyenvana_001",
       "createdVia": "voice"
+    },
+    {
+      "id": "evt_1ababf568118",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Đứng dậy",
+      "category": "routine",
+      "date": "2027-01-02",
+      "time": "21:30",
+      "dueAtIso": "2027-01-02T14:30:16.395Z",
+      "location": "",
+      "notes": "Đặt bằng giọng nói: \"5 giây nữa đứng dậy.\"",
+      "createdBy": "el_nguyenvana_001",
+      "createdVia": "voice"
     }
   ],
   "alerts": [
+    {
+      "id": "alt_81d378775b4f",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Camera cảm biến: Nghi té ngã tại Phòng tắm",
+      "description": "Phát hiện chuyển động đột ngột giống té ngã tại Phòng tắm và chưa có phản hồi giọng nói trong 30 giây.",
+      "domain": "Chăm sóc tại nhà",
+      "riskLevel": "critical",
+      "source": "camera_sensor",
+      "crossCheckRequired": true,
+      "crossCheckStatus": "waiting_voice_or_inactivity",
+      "escalationLevel": 1,
+      "status": "open",
+      "humanInTheLoopRequired": true,
+      "structuredJson": {
+        "intent": "camera_fall_detected",
+        "domain": "Chăm sóc tại nhà",
+        "risk_level": "critical",
+        "confidence": 0.94,
+        "action_required": "escalate_caregiver_and_emergency",
+        "source_citation": "Module Camera/Cảm biến mô phỏng An Lão AI (không lưu hình ảnh nhạy cảm)",
+        "human_in_the_loop_required": true,
+        "safety_disclaimer": "Tín hiệu mô phỏng bảo đảm quyền riêng tư (xử lý khung xương/trạng thái). Cần người thân xác nhận thực tế.",
+        "spoken_reply_vi": "Dạ bác ơi! Con thấy có tiếng động mạnh ở Phòng tắm. Bác có ổn không ạ? Con đang báo ngay cho Anh Minh (Con trai) nhé!",
+        "sensor_meta": {
+          "room": "Phòng tắm",
+          "eventType": "fall",
+          "privacyMode": "skeleton_only_no_video_stored"
+        }
+      },
+      "createdAt": "2027-01-02T14:47:00.377Z",
+      "handledBy": null,
+      "handledNote": null,
+      "handledAt": null
+    },
+    {
+      "id": "alt_8b5118d38e22",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Bác đã bấm \"Tôi vẫn ổn\" (Hủy SOS)",
+      "description": "Vòng tay phát hiện rung lắc (4.2G) nhưng bác đã xác nhận an toàn kịp thời.",
+      "domain": "Chăm sóc tại nhà",
+      "riskLevel": "low",
+      "source": "wearable_filter",
+      "status": "resolved",
+      "priority": "NORMAL",
+      "humanInTheLoopRequired": false,
+      "structuredJson": {
+        "intent": "wearable_alarm_cancelled_safe",
+        "domain": "Chăm sóc tại nhà",
+        "risk_level": "low",
+        "confidence": 0.92,
+        "action_required": "none",
+        "source_citation": "Bộ lọc cảm biến gia tốc vòng tay + điện thoại An Lão AI",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Chỉ gửi SOS ưu tiên cao nhất khi phát hiện va đập kèm bất động hoặc bác không phản hồi.",
+        "sensor_metrics": {
+          "sourceType": "wearable",
+          "peakG": 4.2,
+          "stillnessSeconds": 2,
+          "userResponded": true
+        }
+      },
+      "createdAt": "2027-01-02T14:28:22.648Z",
+      "handledBy": "Bộ lọc tự động An Lão AI",
+      "handledNote": "Đã xác định không phải té ngã nguy hiểm.",
+      "handledAt": "2027-01-02T14:28:22.648Z"
+    },
+    {
+      "id": "alt_e8e5424d0f91",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Đã lọc báo giả: Nghi rớt điện thoại",
+      "description": "Cảm biến gia tốc điện thoại ghi nhận va đập 3.1G nhưng bác đã cầm lại / phản hồi sau 2s → Tự động lọc báo động giả, không làm phiền người thân.",
+      "domain": "Chăm sóc tại nhà",
+      "riskLevel": "low",
+      "source": "wearable_filter",
+      "status": "resolved",
+      "priority": "NORMAL",
+      "humanInTheLoopRequired": false,
+      "structuredJson": {
+        "intent": "phone_drop_filtered",
+        "domain": "Chăm sóc tại nhà",
+        "risk_level": "low",
+        "confidence": 0.92,
+        "action_required": "none",
+        "source_citation": "Bộ lọc cảm biến gia tốc vòng tay + điện thoại An Lão AI",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Chỉ gửi SOS ưu tiên cao nhất khi phát hiện va đập kèm bất động hoặc bác không phản hồi.",
+        "sensor_metrics": {
+          "sourceType": "phone",
+          "peakG": 3.1,
+          "stillnessSeconds": 2,
+          "userResponded": false
+        }
+      },
+      "createdAt": "2027-01-02T14:27:58.786Z",
+      "handledBy": "Bộ lọc tự động An Lão AI",
+      "handledNote": "Đã xác định không phải té ngã nguy hiểm.",
+      "handledAt": "2027-01-02T14:27:58.786Z"
+    },
+    {
+      "id": "alt_3a1f2f2db52b",
+      "elderlyId": "el_nguyenvana_001",
+      "title": "Check-in an toàn từ người cao tuổi",
+      "description": "Nguyễn Văn A vừa bấm báo \"Con ơi, bác ổn\".",
+      "domain": "Chăm sóc tại nhà",
+      "riskLevel": "low",
+      "source": "check_in",
+      "status": "resolved",
+      "humanInTheLoopRequired": false,
+      "structuredJson": {
+        "intent": "elderly_safe_check_in",
+        "domain": "Chăm sóc tại nhà",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "log_safe_status",
+        "source_citation": "Xác nhận trực tiếp từ người cao tuổi",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Trạng thái an toàn cập nhật theo thời gian thực.",
+        "spoken_reply_vi": "Con đã gửi tin nhắn \"Bác ổn\" tới Anh Minh (Con trai) rồi ạ! Chúc bác một ngày vui vẻ nhé."
+      },
+      "createdAt": "2027-01-02T14:24:13.537Z",
+      "handledBy": "Nguyễn Văn A",
+      "handledNote": "Tự xác nhận an toàn",
+      "handledAt": "2027-01-02T14:24:13.537Z"
+    },
     {
       "id": "alt_6c5d765c0117",
       "elderlyId": "el_nguyenvana_001",
@@ -1054,6 +1196,321 @@
     }
   ],
   "interactions": [
+    {
+      "id": "int_10a7c7e005ce",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "voice",
+      "userMessage": "5 giây nữa đứng dậy.",
+      "aiReply": "Dạ con đã đặt lịch \"Đứng dậy\" vào ngày 02/01/2027 lúc 21:30 rồi ạ! Con cũng đã đồng bộ lên lịch của Anh Minh (Con trai) rồi nhé.",
+      "domain": "Chăm sóc tại nhà",
+      "riskLevel": "low",
+      "provider": "voice_action_engine",
+      "model": "vi-voice-action-v1",
+      "latencyMs": 8,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 5,
+        "guardrailMs": 3
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "voice_schedule_calendar_event",
+        "domain": "Chăm sóc tại nhà",
+        "risk_level": "low",
+        "confidence": 0.94,
+        "action_required": "none",
+        "source_citation": "Lịch sinh hoạt An Lão AI",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Nếu ngày giờ chưa đúng, bác có thể bấm \"Hoàn tác / Xóa\" ngay bên dưới hoặc nói lại ạ.",
+        "spoken_reply_vi": "Dạ con đã đặt lịch \"Đứng dậy\" vào ngày 02/01/2027 lúc 21:30 rồi ạ! Con cũng đã đồng bộ lên lịch của Anh Minh (Con trai) rồi nhé."
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-02T14:30:11.399Z"
+    },
+    {
+      "id": "int_06e485a5da9b",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "tôi đã uống thuốc sáng",
+      "aiReply": "Dạ con đã đánh dấu bác uống xong: Amlodipine 5mg (07:00) hôm nay rồi ạ! Con cũng đã cập nhật ngay để Anh Minh (Con trai) yên tâm nhé.",
+      "domain": "Dự phòng và bệnh mạn",
+      "riskLevel": "low",
+      "provider": "voice_action_engine",
+      "model": "vi-voice-action-v1",
+      "latencyMs": 8,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 5,
+        "guardrailMs": 3
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "voice_mark_medication_taken",
+        "domain": "Dự phòng và bệnh mạn",
+        "risk_level": "low",
+        "confidence": 0.96,
+        "action_required": "none",
+        "source_citation": "Lịch thuốc cá nhân An Lão AI",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "Nếu con đánh dấu nhầm thuốc, bác bấm nút \"Hoàn tác\" ngay bên dưới nhé.",
+        "spoken_reply_vi": "Dạ con đã đánh dấu bác uống xong: Amlodipine 5mg (07:00) hôm nay rồi ạ! Con cũng đã cập nhật ngay để Anh Minh (Con trai) yên tâm nhé."
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-02T14:29:47.254Z"
+    },
+    {
+      "id": "int_2e60c76d250e",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "text",
+      "userMessage": "thủ tục trao danh hiệu gia đình văn hóa",
+      "aiReply": "Dạ Bác Ba ơi, thủ tục này do UBND xã mình xét duyệt hàng năm và thường xong trước ngày 25/11 ạ. Nhà mình chỉ cần đạt từ 85 điểm theo các tiêu chuẩn chung là được nhận danh hiệu \"Gia đình văn hoá\" bác nhé. Bác cứ yên tâm nghỉ ngơi, con sẽ nhắc anh Minh hỗ trợ bác làm hồ sơ cho nhà mình thật chu đáo ạ!",
+      "domain": "government_services",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 6682,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 390,
+        "llmMs": 6292,
+        "guardrailMs": 0
+      },
+      "ragHits": [
+        {
+          "id": "doc_a71a6c669f_c1",
+          "source_id": "doc_a71a6c669f",
+          "effective_date": "2027-01-01",
+          "title": "chi-tiet-thu-tuc-6.006965-1798823020019 (đoạn 1/14)",
+          "sourceName": "Tài liệu tải lên: chi-tiet-thu-tuc-6.006965-1798823020019.pdf",
+          "officialUrl": ""
+        },
+        {
+          "id": "doc_a71a6c669f_c12",
+          "source_id": "doc_a71a6c669f",
+          "effective_date": "2027-01-01",
+          "title": "chi-tiet-thu-tuc-6.006965-1798823020019 (đoạn 12/14)",
+          "sourceName": "Tài liệu tải lên: chi-tiet-thu-tuc-6.006965-1798823020019.pdf",
+          "officialUrl": ""
+        }
+      ],
+      "structuredJson": {
+        "intent": "inquiry_administrative_procedure",
+        "domain": "government_services",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "doc_a71a6c669f",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, thủ tục này do UBND xã mình xét duyệt hàng năm và thường xong trước ngày 25/11 ạ. Nhà mình chỉ cần đạt từ 85 điểm theo các tiêu chuẩn chung là được nhận danh hiệu \"Gia đình văn hoá\" bác nhé. Bác cứ yên tâm nghỉ ngơi, con sẽ nhắc anh Minh hỗ trợ bác làm hồ sơ cho nhà mình thật chu đáo ạ!",
+        "source_ids": [
+          "doc_a71a6c669f"
+        ],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": "2027-01-01"
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-02T14:29:22.354Z"
+    },
+    {
+      "id": "int_a0d57de2b63e",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "voice",
+      "userMessage": "Tôi thích nhân vật nào trong phim người cơm nhất?",
+      "aiReply": "Dạ Bác Ba ơi, bác mới nhắc là bác thích nhất cô nàng Reze (Rê Rê) trong phim Người Cưa đó ạ! Bác khen cô ấy vừa xinh vừa cá tính nhất luôn. Bác theo dõi phim hiện đại như thế này là tâm hồn vẫn còn trẻ trung và tuyệt vời lắm bác ạ.",
+      "domain": "entertainment",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 79886,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 79886,
+        "guardrailMs": 0
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "preference_recall",
+        "domain": "entertainment",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "user_history",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, bác mới nhắc là bác thích nhất cô nàng Reze (Rê Rê) trong phim Người Cưa đó ạ! Bác khen cô ấy vừa xinh vừa cá tính nhất luôn. Bác theo dõi phim hiện đại như thế này là tâm hồn vẫn còn trẻ trung và tuyệt vời lắm bác ạ.",
+        "source_ids": [],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": null
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-02T14:28:10.523Z"
+    },
+    {
+      "id": "int_18b2341b7269",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "voice",
+      "userMessage": "Bé thích rê rê nhất.",
+      "aiReply": "Dạ bác Ba ơi, cô nàng Reze (Rê Rê) đó vừa xinh lại vừa cá tính bác nhỉ, hèn gì bác lại thích nhất! Bác theo dõi phim kỹ mà nắm rõ nhân vật vậy là trí nhớ tuyệt vời lắm luôn. Con thấy bác tâm hồn vẫn còn trẻ trung và hiện đại lắm ạ!",
+      "domain": "movies",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 6337,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 6337,
+        "guardrailMs": 0
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "entertainment_chat",
+        "domain": "movies",
+        "risk_level": "low",
+        "confidence": 0.95,
+        "action_required": "none",
+        "source_citation": "none",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "none",
+        "spoken_reply_vi": "Dạ bác Ba ơi, cô nàng Reze (Rê Rê) đó vừa xinh lại vừa cá tính bác nhỉ, hèn gì bác lại thích nhất! Bác theo dõi phim kỹ mà nắm rõ nhân vật vậy là trí nhớ tuyệt vời lắm luôn. Con thấy bác tâm hồn vẫn còn trẻ trung và hiện đại lắm ạ!",
+        "source_ids": [],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": null
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-02T14:26:27.759Z"
+    },
+    {
+      "id": "int_bec0a5f66acb",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "voice",
+      "userMessage": "Phim trên someme có nhân vật nào? Tôi thích nhất. Phim Người Cưa.",
+      "aiReply": "Dạ Bác Ba ơi, phim 'Người Cưa' có cậu Denji với chú chó Pochita nhìn thương lắm bác nhỉ! Ngoài ra còn có cô Power nghịch ngợm với anh Aki nữa, bác thích nhất nhân vật nào trong đó ạ? Bác xem phim này chứng tỏ tâm hồn bác vẫn còn trẻ trung và hiện đại lắm, con nể bác quá!",
+      "domain": "entertainment",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 10308,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 10308,
+        "guardrailMs": 0
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "chat_entertainment",
+        "domain": "entertainment",
+        "risk_level": "low",
+        "confidence": 0.95,
+        "action_required": "none",
+        "source_citation": "",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, phim 'Người Cưa' có cậu Denji với chú chó Pochita nhìn thương lắm bác nhỉ! Ngoài ra còn có cô Power nghịch ngợm với anh Aki nữa, bác thích nhất nhân vật nào trong đó ạ? Bác xem phim này chứng tỏ tâm hồn bác vẫn còn trẻ trung và hiện đại lắm, con nể bác quá!",
+        "source_ids": [],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": null
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-02T14:25:56.619Z"
+    },
+    {
+      "id": "int_def769b0b0b2",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "voice",
+      "userMessage": "Mình có giận gì không?",
+      "aiReply": "Dạ Bác Ba ơi, không ai giận bác đâu, con cháu chỉ mong bác vui khỏe thôi ạ! Chắc là bác muốn hỏi anh Minh có \"dặn\" gì không phải không bác? Anh Minh chỉ dặn là mai mùng 3/1 cả nhà mình đi chơi, và bác nhớ tối thứ Sáu ăn cơm cùng anh cho vui bác nhé.",
+      "domain": "lifestyle",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 24439,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 24439,
+        "guardrailMs": 0
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "query_reminders",
+        "domain": "lifestyle",
+        "risk_level": "low",
+        "confidence": 0.95,
+        "action_required": "none",
+        "source_citation": "Nhật ký của Nguyễn Hoàng Minh (2/1/2027, 1/1/2027)",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, không ai giận bác đâu, con cháu chỉ mong bác vui khỏe thôi ạ! Chắc là bác muốn hỏi anh Minh có \"dặn\" gì không phải không bác? Anh Minh chỉ dặn là mai mùng 3/1 cả nhà mình đi chơi, và bác nhớ tối thứ Sáu ăn cơm cùng anh cho vui bác nhé.",
+        "source_ids": [],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": null
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-02T14:24:15.636Z"
+    },
+    {
+      "id": "int_ae72669e2dbf",
+      "elderlyId": "el_nguyenvana_001",
+      "channel": "voice",
+      "userMessage": "Mình có dặn gì không?",
+      "aiReply": "Dạ Bác Ba ơi, anh Minh có dặn là ngày mai 3/1 cả nhà mình đi chơi cùng nhau đó ạ. Ngoài ra, anh cũng nhắc bác nhớ tối Thứ Sáu tuần này ăn cơm cùng anh nhé. Bác nhớ giữ gìn sức khỏe để mai đi chơi với con cháu thật vui bác nha!",
+      "domain": "family",
+      "riskLevel": "low",
+      "provider": "gemini",
+      "model": "gemini-3-flash-preview",
+      "latencyMs": 68059,
+      "latencyBreakdown": {
+        "ragRetrievalMs": 0,
+        "llmMs": 68058,
+        "guardrailMs": 1
+      },
+      "ragHits": [],
+      "structuredJson": {
+        "intent": "query_reminders",
+        "domain": "family",
+        "risk_level": "low",
+        "confidence": 1,
+        "action_required": "none",
+        "source_citation": "Nhật ký & Lời dặn của người thân",
+        "human_in_the_loop_required": false,
+        "safety_disclaimer": "",
+        "spoken_reply_vi": "Dạ Bác Ba ơi, anh Minh có dặn là ngày mai 3/1 cả nhà mình đi chơi cùng nhau đó ạ. Ngoài ra, anh cũng nhắc bác nhớ tối Thứ Sáu tuần này ăn cơm cùng anh nhé. Bác nhớ giữ gìn sức khỏe để mai đi chơi với con cháu thật vui bác nha!",
+        "source_ids": [],
+        "citation_verified": true,
+        "hallucinated_citations_dropped": 0,
+        "effective_date": null
+      },
+      "extractedHealthSummary": null,
+      "containsLonelySignal": false,
+      "containsSelfHarmCrisis": false,
+      "feedback": null,
+      "createdAt": "2027-01-02T14:23:48.164Z"
+    },
     {
       "id": "int_426e75044544",
       "elderlyId": "el_nguyenvana_001",
@@ -2744,6 +3201,97 @@
   ],
   "auditLogs": [
     {
+      "id": "aud_2250480f09c1",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-02T14:50:31.567Z",
+      "prevHash": "8f4be88eeffd6eee5dd7ceb3a66ca8fb1d4030f2b93fc2257d1f8953b8ffb3a6",
+      "entryHash": "a9bf46ffeef73f51393f517bde6bc28b3531172d1a8a165aaa42ea922f51f700"
+    },
+    {
+      "id": "aud_31f5ed1eceba",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-02T14:50:15.545Z",
+      "prevHash": "d13b2fe2a039373d2a63ce54de6ed5cb6ea44b5f6e4b32ae1d3655ece115ea60",
+      "entryHash": "8f4be88eeffd6eee5dd7ceb3a66ca8fb1d4030f2b93fc2257d1f8953b8ffb3a6"
+    },
+    {
+      "id": "aud_004a788278db",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-02T14:31:51.747Z",
+      "prevHash": "7606cc6524cfb8ba45d0fcdace50816a9d72412a6e208441ef4474953686e0af",
+      "entryHash": "d13b2fe2a039373d2a63ce54de6ed5cb6ea44b5f6e4b32ae1d3655ece115ea60"
+    },
+    {
+      "id": "aud_f9e2e88775ec",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "VIEW_MEDICAL_SUMMARY",
+      "resource": "medical_summary",
+      "detail": "Xem phiếu tóm tắt trước khám",
+      "createdAt": "2027-01-02T14:31:51.737Z",
+      "prevHash": "624875fa5b2bd9b549d0de7195fb4f64475e0f91bbc11fe589e4c6cc7a46f24e",
+      "entryHash": "7606cc6524cfb8ba45d0fcdace50816a9d72412a6e208441ef4474953686e0af"
+    },
+    {
+      "id": "aud_a34e117dd26b",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-02T14:30:53.515Z",
+      "prevHash": "5e81a0da944f9a7cc90261836c4905c439292998222a8e11c22fc7491214adb5",
+      "entryHash": "624875fa5b2bd9b549d0de7195fb4f64475e0f91bbc11fe589e4c6cc7a46f24e"
+    },
+    {
+      "id": "aud_461c7ed37e43",
+      "actorId": "el_nguyenvana_001",
+      "actorName": "Nguyễn Văn A",
+      "actorRole": "elderly",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập bằng SĐT + PIN",
+      "createdAt": "2027-01-02T14:22:30.285Z",
+      "prevHash": "3a935b0a4cd67d62e2b7923d002acdd7237ae5880d27fce2cf67c70f3c20d566",
+      "entryHash": "5e81a0da944f9a7cc90261836c4905c439292998222a8e11c22fc7491214adb5"
+    },
+    {
+      "id": "aud_c953620b39ab",
+      "actorId": "cg_minh_001",
+      "actorName": "Nguyễn Hoàng Minh",
+      "actorRole": "caregiver",
+      "elderlyId": "el_nguyenvana_001",
+      "action": "LOGIN",
+      "resource": "auth",
+      "detail": "Đăng nhập vai trò caregiver",
+      "createdAt": "2027-01-02T14:22:06.930Z",
+      "prevHash": "98b3b3b7474c50e4a195fbc0be93f03189ed36ab47065e0cf3af89fde374eca1",
+      "entryHash": "3a935b0a4cd67d62e2b7923d002acdd7237ae5880d27fce2cf67c70f3c20d566"
+    },
+    {
       "id": "aud_4797f6146ad4",
       "actorId": "el_nguyenvana_001",
       "actorName": "Nguyễn Văn A",
@@ -3662,6 +4210,17 @@
   ],
   "familyNotes": [
     {
+      "id": "fnote_3a78f2e8124e",
+      "elderlyId": "el_nguyenvana_001",
+      "caregiverId": "cg_minh_001",
+      "authorName": "Nguyễn Hoàng Minh",
+      "authorRelation": "Con trai trưởng / Quản trị gia đình",
+      "category": "message",
+      "content": "ngày 3/1 đi chơi cùng với gia đình",
+      "pinned": true,
+      "createdAt": "2027-01-02T14:22:22.917Z"
+    },
+    {
       "id": "fnote_a29e1db1dc04",
       "elderlyId": "el_nguyenvana_001",
       "caregiverId": "cg_minh_001",
@@ -3674,6 +4233,27 @@
     }
   ],
   "elderlyMemories": [
+    {
+      "id": "mem_5a18924b277d",
+      "elderlyId": "el_nguyenvana_001",
+      "category": "Phim ảnh",
+      "fact": "Tôi thích nhân vật nào trong phim người cơm nhất?",
+      "createdAt": "2027-01-02T14:28:10.523Z"
+    },
+    {
+      "id": "mem_2300cc509c36",
+      "elderlyId": "el_nguyenvana_001",
+      "category": "Sở thích",
+      "fact": "Bé thích rê rê nhất.",
+      "createdAt": "2027-01-02T14:26:27.760Z"
+    },
+    {
+      "id": "mem_7e1b69ff39e8",
+      "elderlyId": "el_nguyenvana_001",
+      "category": "Phim ảnh",
+      "fact": "Phim trên someme có nhân vật nào? Tôi thích nhất. Phim Người Cưa.",
+      "createdAt": "2027-01-02T14:25:56.619Z"
+    },
     {
       "id": "mem_6d0e68444ee0",
       "elderlyId": "el_nguyenvana_001",

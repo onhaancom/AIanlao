@@ -78,6 +78,60 @@ router.post('/check-in', requireAuth, (req, res) => {
   res.json({ ok: true, alert, safetyStatus: 'stable', safetyMessage: userRec?.safetyMessage });
 });
 
+// Escalate missed medication reminder to family after elderly does not respond to re-check
+router.post('/missed-med-escalate', requireAuth, (req, res) => {
+  const elderly = resolveElderlyAccess(req, res);
+  if (!elderly) return;
+
+  const { medName = 'Thuốc theo lịch', medTime = '', note = '' } = req.body || {};
+  const db = getDb();
+  const now = new Date().toISOString();
+
+  const alert = {
+    id: generateId('alt'),
+    elderlyId: elderly.id,
+    title: `Quá giờ uống thuốc (${medName}) — Bác chưa phản hồi`,
+    description:
+      note ||
+      `Hệ thống đã nhắc và hỏi lại ${elderly.fullName} uống ${medName}${medTime ? ` (${medTime})` : ''} nhưng chưa nhận được xác nhận. Nhờ người thân gọi nhắc bác nhé!`,
+    domain: 'Dự phòng và bệnh mạn',
+    riskLevel: 'high',
+    priority: 'HIGH',
+    bypassDigest: true,
+    source: 'medication_no_response',
+    status: 'open',
+    escalationLevel: 1,
+    humanInTheLoopRequired: true,
+    structuredJson: {
+      intent: 'missed_medication_no_response',
+      domain: 'Dự phòng và bệnh mạn',
+      risk_level: 'high',
+      confidence: 0.98,
+      action_required: 'call_elderly_to_remind_medication',
+      source_citation: 'Quy trình nhắc thuốc 3 bước An Lão AI',
+      human_in_the_loop_required: true,
+      safety_disclaimer: 'Không tự ý nhắc bác uống gấp đôi liều nếu đã qua giờ lâu.',
+      spoken_reply_vi: `Con đã báo cho ${elderly.emergencyContact?.name || 'người thân'} gọi nhắc bác uống ${medName} nhé.`,
+    },
+    createdAt: now,
+    handledBy: null,
+    handledNote: null,
+    handledAt: null,
+  };
+
+  db.alerts.unshift(alert);
+  saveDb();
+
+  broadcastToFamily(elderly.caregiverId, 'alert:created', {
+    alert,
+    elderlyId: elderly.id,
+    elderlyName: elderly.fullName,
+    urgent: true,
+  });
+
+  res.status(201).json({ ok: true, alert });
+});
+
 // Trigger Emergency SOS (with idempotencyKey + 60s deduplication cooldown)
 router.post('/sos', requireAuth, (req, res) => {
   const elderly = resolveElderlyAccess(req, res);

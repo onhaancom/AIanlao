@@ -49,6 +49,7 @@ export function ElderlyLayout() {
   const [offlineCount, setOfflineCount] = useState(() => getOfflineQueueCount());
   const [calendarEvents, setCalendarEvents] = useState([]);
   const [dueReminder, setDueReminder] = useState(null);
+  const [distressVoiceOn, setDistressVoiceOn] = useState(true);
 
   const loadCalendar = () => {
     apiFetch('/api/calendar')
@@ -132,6 +133,32 @@ export function ElderlyLayout() {
 
   const isHome = location.pathname === '/elderly' || location.pathname === '/elderly/';
   const isEmergencyMode = user?.safetyStatus === 'critical';
+
+  // Auto-broadcast repeating Vietnamese distress callout so nearby neighbors can hear and help!
+  useEffect(() => {
+    if (!isEmergencyMode || !distressVoiceOn || !('speechSynthesis' in window)) return;
+    const shout = () => {
+      try {
+        window.speechSynthesis.cancel();
+        const addr = user?.address ? ` tại ${user.address}` : '';
+        const msg = new SpeechSynthesisUtterance(
+          `Cứu tôi với! ${user?.fullName || 'Người cao tuổi'} đang cần giúp đỡ khẩn cấp${addr}. Xin hàng xóm giúp đỡ ngay!`
+        );
+        msg.lang = 'vi-VN';
+        msg.rate = 0.92;
+        msg.volume = 1;
+        window.speechSynthesis.speak(msg);
+      } catch {
+        // ignore speech errors
+      }
+    };
+    shout();
+    const timer = setInterval(shout, 7500);
+    return () => {
+      clearInterval(timer);
+      window.speechSynthesis.cancel();
+    };
+  }, [isEmergencyMode, distressVoiceOn, user?.fullName, user?.address]);
 
   useEffect(() => {
     const sync = () => setOfflineCount(getOfflineQueueCount());
@@ -245,16 +272,22 @@ export function ElderlyLayout() {
                 <p className="text-lg font-extrabold">Đang bật chế độ KHẨN CẤP</p>
                 <p className="text-sm text-red-100">Chỉ giữ 2 nút lớn để bác dễ bấm nhất.</p>
               </div>
-              <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full sm:w-auto">
+                <button
+                  onClick={() => setDistressVoiceOn((v) => !v)}
+                  className="py-3.5 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-gray-900 font-extrabold text-sm shadow flex items-center justify-center gap-1.5"
+                >
+                  <BellRing className="w-5 h-5" /> {distressVoiceOn ? 'Tắt loa kêu cứu' : 'Phát loa kêu cứu'}
+                </button>
                 <button
                   onClick={openSos}
-                  className="py-3.5 px-5 rounded-2xl bg-white text-red-700 font-extrabold text-base shadow flex items-center justify-center gap-2"
+                  className="py-3.5 px-4 rounded-2xl bg-white text-red-700 font-extrabold text-sm shadow flex items-center justify-center gap-1.5"
                 >
                   <PhoneCall className="w-5 h-5" /> Gọi người thân
                 </button>
                 <button
                   onClick={handleIAmOkay}
-                  className="py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow flex items-center justify-center gap-2"
+                  className="col-span-2 sm:col-span-1 py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow flex items-center justify-center gap-1.5"
                 >
                   <CheckCircle2 className="w-5 h-5" /> Tôi vẫn ổn
                 </button>

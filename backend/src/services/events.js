@@ -1,8 +1,8 @@
 const clients = new Set();
 
 export function addSseClient(req, res) {
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
   res.setHeader('Connection', 'keep-alive');
   res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders?.();
@@ -22,32 +22,51 @@ export function addSseClient(req, res) {
   };
   clients.add(client);
 
-  res.write(`event: connected\ndata: ${JSON.stringify({ ok: true, time: new Date().toISOString() })}\n\n`);
+  let cleaned = false;
+  const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
+    clearInterval(heartbeat);
+    clients.delete(client);
+  };
 
   const heartbeat = setInterval(() => {
+    if (res.writableEnded || res.destroyed) {
+      cleanup();
+      return;
+    }
     try {
       res.write(`: heartbeat\n\n`);
     } catch {
-      clearInterval(heartbeat);
-      clients.delete(client);
+      cleanup();
     }
-  }, 25000);
+  }, 20000);
 
-  req.on('close', () => {
-    clearInterval(heartbeat);
-    clients.delete(client);
-  });
+  if (!res.writableEnded && !res.destroyed) {
+    try {
+      res.write(`event: connected\ndata: ${JSON.stringify({ ok: true, time: new Date().toISOString() })}\n\n`);
+    } catch {
+      cleanup();
+    }
+  }
+
+  req.on('close', cleanup);
+  res.on('close', cleanup);
+  res.on('error', cleanup);
 }
 
 export function broadcastToFamily(caregiverId, eventType, payload = {}) {
   const data = JSON.stringify({ ...payload, timestamp: new Date().toISOString() });
   for (const client of clients) {
-    if (client.caregiverId === caregiverId) {
-      try {
-        client.res.write(`event: ${eventType}\ndata: ${data}\n\n`);
-      } catch {
-        clients.delete(client);
-      }
+    if (client.caregiverId !== caregiverId) continue;
+    if (client.res.writableEnded || client.res.destroyed) {
+      clients.delete(client);
+      continue;
+    }
+    try {
+      client.res.write(`event: ${eventType}\ndata: ${data}\n\n`);
+    } catch {
+      clients.delete(client);
     }
   }
 }

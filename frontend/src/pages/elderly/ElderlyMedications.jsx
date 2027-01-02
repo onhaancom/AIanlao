@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Pill, CheckCircle2, HeartPulse, PlusCircle, AlertTriangle, Mic, MicOff, NotebookPen, CalendarDays } from 'lucide-react';
+import { Pill, CheckCircle2, HeartPulse, PlusCircle, AlertTriangle, Mic, MicOff, NotebookPen, CalendarDays, BellRing } from 'lucide-react';
 import { apiFetch, enqueueOfflineAction } from '../../api/client.js';
 import { useSpeech } from '../../hooks/useSpeech.js';
 import { useToast } from '../../components/Toast.jsx';
@@ -22,6 +22,7 @@ export function ElderlyMedications() {
   const [journalForm, setJournalForm] = useState({ symptoms: ['Bình thường'], sleepQuality: 'Ngủ ngon', painLevel: 0, note: '' });
   const [savingJournal, setSavingJournal] = useState(false);
   const [form, setForm] = useState({ systolic: '', diastolic: '', heartRate: '', bloodSugar: '', note: '' });
+  const [reminderDemo, setReminderDemo] = useState(null); // { step: 1|2|3, med, secondsLeft }
   const [saving, setSaving] = useState(false);
   const [lastAdvice, setLastAdvice] = useState(null);
   const { showToast } = useToast();
@@ -147,17 +148,111 @@ export function ElderlyMedications() {
     }
   };
 
+  // 3-step smart medication reminder countdown (Step 1: Ring -> Step 2: Re-check -> Step 3: Notify family)
+  useEffect(() => {
+    if (!reminderDemo || reminderDemo.step === 3) return;
+    if (reminderDemo.secondsLeft <= 0) {
+      if (reminderDemo.step === 1) {
+        const msg = `Bác ơi, con nhắc lại lần 2: bác đã uống ${reminderDemo.med.name} chưa ạ? Nếu chưa phản hồi, con sẽ báo người nhà nhắc bác nhé.`;
+        speak(msg);
+        setReminderDemo({ ...reminderDemo, step: 2, secondsLeft: 10 });
+      } else if (reminderDemo.step === 2) {
+        apiFetch('/api/alerts/missed-med-escalate', {
+          method: 'POST',
+          body: { medName: reminderDemo.med.name, medTime: reminderDemo.med.time },
+        })
+          .then(() => {
+            showToast(`Không thấy phản hồi — đã báo người nhà gọi nhắc bác uống ${reminderDemo.med.name}!`, 'danger', 6000);
+          })
+          .catch(() => {});
+        setReminderDemo({ ...reminderDemo, step: 3, secondsLeft: 0 });
+      }
+      return;
+    }
+    const t = setTimeout(() => {
+      setReminderDemo((prev) => (prev ? { ...prev, secondsLeft: prev.secondsLeft - 1 } : null));
+    }, 1000);
+    return () => clearTimeout(t);
+  }, [reminderDemo, speak, showToast]);
+
+  const startMedicationDemo = () => {
+    const target = meds.find((m) => !m.taken) || meds[0] || { id: null, name: 'Thuốc huyết áp', time: '07:00' };
+    speak(`Bác ơi, đến giờ uống ${target.name} rồi ạ! Bác uống xong thì bấm nút màu xanh Đã uống nhé.`);
+    setReminderDemo({ step: 1, med: target, secondsLeft: 10 });
+  };
+
+  const confirmReminderTaken = async () => {
+    const med = reminderDemo?.med;
+    setReminderDemo(null);
+    if (med?.id && !med.taken) {
+      await toggleMed(med);
+    } else {
+      showToast('Đã xác nhận bác uống thuốc xong ạ!', 'success');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Thuốc & Nhật ký sức khỏe</h2>
-        <Link
-          to="/elderly/calendar"
-          className="px-4 py-2.5 rounded-2xl bg-sage-100 hover:bg-sage-200 text-sage-900 font-bold text-sm flex items-center gap-2 border border-sage-200"
-        >
-          <CalendarDays className="w-5 h-5" /> Xem lịch khám & sinh hoạt
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={startMedicationDemo}
+            className="px-4 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm flex items-center gap-2 shadow"
+          >
+            <BellRing className="w-5 h-5" /> Thử nhắc thuốc 3 bước
+          </button>
+          <Link
+            to="/elderly/calendar"
+            className="px-4 py-2.5 rounded-2xl bg-sage-100 hover:bg-sage-200 text-sage-900 font-bold text-sm flex items-center gap-2 border border-sage-200"
+          >
+            <CalendarDays className="w-5 h-5" /> Xem lịch khám & sinh hoạt
+          </Link>
+        </div>
       </div>
+
+      {/* 3-Step Medication Reminder Banner */}
+      {reminderDemo && (
+        <div
+          className={`rounded-3xl p-6 border-4 shadow-xl space-y-3 ${
+            reminderDemo.step === 3
+              ? 'bg-red-50 border-red-400 text-red-950'
+              : reminderDemo.step === 2
+                ? 'bg-amber-50 border-amber-400 text-amber-950'
+                : 'bg-teal-50 border-teal-400 text-teal-950'
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-extrabold uppercase">
+                {reminderDemo.step === 1
+                  ? `Bước 1/3: Nhắc uống thuốc • Kiểm tra lại sau ${reminderDemo.secondsLeft}s`
+                  : reminderDemo.step === 2
+                    ? `Bước 2/3: Hỏi lại bác • Báo người nhà sau ${reminderDemo.secondsLeft}s`
+                    : 'Bước 3/3: Đã báo người nhà gọi nhắc bác uống thuốc!'}
+              </p>
+              <h3 className="text-xl sm:text-2xl font-extrabold mt-1">
+                {reminderDemo.med.name} ({reminderDemo.med.time})
+              </h3>
+            </div>
+            <div className="flex gap-2">
+              <button
+                onClick={confirmReminderTaken}
+                className="px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-base shadow"
+              >
+                Đã uống rồi
+              </button>
+              <button
+                onClick={() => setReminderDemo(null)}
+                className="px-4 py-3 rounded-2xl bg-white border border-gray-300 text-gray-800 font-bold text-sm"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Medications List */}
         <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-sage-100 shadow-sm">
